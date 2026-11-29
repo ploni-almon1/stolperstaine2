@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
 
   <!-- Vlastní styl -->
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="/style.css">
 </head>
 
 <body class="map-active">
@@ -39,7 +39,7 @@
       <h1>Stolpersteine <span class="fw-normal">mapa</span></h1>
     </div>
 
-    <!-- Tlačítko menu pro mobil (to v hlavičce ZŮSTÁVÁ) -->
+    <!-- Tlačítko menu pro mobil -->
     <button
       class="icon-btn mobile-only"
       id="header-hamburger-btn"
@@ -52,8 +52,9 @@
     <nav class="nav-links desktop-only">
       <a href="#" class="nav-btn" data-target="page-uvod">Úvod</a>
       <a href="#" class="nav-btn active" data-target="map-wrapper">Mapa</a>
-      <a href="#" class="nav-btn">Seznam</a>
-      <a href="#" class="nav-btn">Další</a>
+      <a href="#" class="nav-btn" data-target="page-seznam">Seznam</a>
+      <a href="#" class="nav-btn" data-target="page-adopce">Adopce</a>
+      <a href="#" class="nav-btn" data-target="page-cisteni">Čištění</a>
     </nav>
   </header>
 
@@ -61,45 +62,37 @@
   <nav class="mobile-menu" id="mobile-menu">
     <a href="#" class="nav-btn" data-target="page-uvod">Úvod</a>
     <a href="#" class="nav-btn active" data-target="map-wrapper">Mapa</a>
-    <a href="#" class="nav-btn">Seznam</a>
-    <a href="#" class="nav-btn">Další</a>
+    <a href="#" class="nav-btn" data-target="page-seznam">Seznam</a>
+    <a href="#" class="nav-btn" data-target="page-adopce">Adopce</a>
+    <a href="#" class="nav-btn" data-target="page-cisteni">Čištění</a>
   </nav>
 
   <!-- STRÁNKA 1: ÚVOD -->
   <div id="page-uvod" class="page">
     <div class="content-container">
-      <h2>Stolpersteine Olomouc</h2>
+      <h2>Stolpersteine Pardubice</h2>
 
       <p>
-        S myšlenkou připomenout oběti holokaustu umístěním pamětního kamene
-        před dům, kde před deportací do koncentračního tábora žil člověk
-        zavražděný nacisty, přišel v letech 1993/94 německý umělec Gunter
-        Demnig. Nápad přenést tento projekt do České republiky vzešel
-        z prostředí České unie židovské mládeže, přičemž první kameny byly
-        položeny v pražských chodnících v říjnu 2008. Židovská obec Olomouc
-        pak začala kameny Stolpersteine pokládat v Olomouci od roku 2011.</p>
-<p>
-        <strong>
-          V případě zájmu o položení kamenů Stolpersteine kontaktujte
-          <a href="mailto:kehila@kehila-olomouc.cz">kehila@kehila-olomouc.cz</a>.
-        </strong>
+        Projekt Kameny zmizelých (Stolpersteine) vytvořil německý umělec Gunter
+        Demnig, který první kámen položil v roce 1992. V České republice se
+        Stolpersteiny objevily v roce 2008 a město Pardubice se k projektu
+        připojilo v roce 2020.
       </p>
 
       <p>
-        <a href="https://www.stolpersteine.eu/" target="_blank" rel="noopener noreferrer">Stolpersteine</a>,
-        <strong>
-          jsou betonové kostky o rozměrech 10 x 10 x 10 cm s nápisem
-          na mosazné destičce na vrchu, vyzývají kolemjdoucí, aby se
-          zastavili a vzdali úctu jménu oběti vyrytému na kameni.
-        </strong>
+        Kameny zmizelých jsou malé mosazné kostky vsazené do chodníku před domy
+        obětí holokaustu a nacistického režimu. Každý kámen připomíná jednoho
+        konkrétního člověka – jeho jméno i osud – a smyslem celého projektu je
+        vracet těmto obětem jejich jména a důstojnost.
       </p>
 
-      <p>K říjnu 2026 se v Olomouci nachází <strong>432 kamenů</strong>.</p>
-
       <p>
-        <a href="https://www.youtube.com/watch?v=VO4xv4_vgj8" target="_blank" rel="noopener noreferrer">
-          Jak čistit Stolpersteine.
-        </a>
+        Umístění kamenů v Pardubicích najdete v sekci Kulturní mapa na webu
+        města nebo v brožuře dostupné v pardubickém infocentru. Další informace
+        jsou k dispozici na webu města:
+        <a href="https://pardubice.eu/vyhledavani?query=stolpersteine" target="_blank" rel="noopener noreferrer">
+          pardubice.eu/vyhledavani?query=stolpersteine
+        </a>.
       </p>
     </div>
   </div>
@@ -110,8 +103,6 @@
 
     <!-- Plovoucí ovládací prvky -->
     <div class="top-right-controls">
-
-      <!-- Vyhledávací panel -->
       <div class="search-box" id="search-box">
         <input
           type="text"
@@ -128,28 +119,454 @@
       </button>
 
       <button id="btn-stav" class="pill-btn">stav</button>
-      
-      <!-- Odtud bylo smazáno plovoucí tlačítko menu -->
-
     </div>
+  </div>
 
-    <!-- Modální okno s detaily -->
-    <div id="detail-backdrop" class="modal-backdrop">
-      <div class="modal-card">
+  <!-- STRÁNKA 3: SEZNAM -->
+  <div id="page-seznam" class="page">
+    <div class="content-container list-page-container">
+      <div class="list-header">
+        <div>
+          <h2>Seznam kamenů</h2>
+          <p id="list-count" class="list-count">Načítám...</p>
+        </div>
+        <button id="btn-open-filter" class="filter-trigger-btn">
+          <i class="fas fa-sliders-h"></i> Filtrovat
+        </button>
+      </div>
 
-        <div class="image-container">
-          <img id="detail-photo" src="" alt="Fotografie kamene">
+      <div id="stones-list" class="stones-list"></div>
+    </div>
+  </div>
 
-          <button id="close-detail" class="close-card-btn" aria-label="Zavřít detail">
-            <i class="fas fa-times"></i>
-          </button>
+  <!-- STRÁNKA 4: ADOPCE KAMENE -->
+  <div id="page-adopce" class="page">
+    <div class="content-container adopce-container">
+      <div class="adopce-hero">
+        <span class="adopce-badge">Péče o paměť v Pardubicích</span>
+        <h2>Adoptujte si kámen zmizelých</h2>
+        <p class="adopce-lead">
+          Kameny v chodnících připomínají konkrétní sousedy, kteří z našeho města
+          zmizeli během holokaustu. Mosazné destičky ale vlivem počasí a provozu
+          postupně tmavnou — a s jejich leskem mizí z očí kolemjdoucích i jména,
+          která nesou.
+        </p>
+        <p class="adopce-text">
+          Adopce kamene není formální závazek ani smlouva. Je to dobrovolné
+          rozhodnutí vzít si vybraný kámen pod svou ochranu, čas od času ho
+          přeleštit a nedovolit, aby jeho příběh zapadl.
+        </p>
+      </div>
+
+      <h3 class="adopce-section-title">Jak adopce funguje</h3>
+
+      <div class="adopce-steps-grid">
+        <div class="adopce-step-card">
+          <div class="adopce-step-top">
+            <div class="adopce-step-icon">
+              <i class="fas fa-map-marker-alt"></i>
+            </div>
+            <span class="adopce-step-num">01</span>
+          </div>
+          <h4>Vyberte kámen</h4>
+          <p>
+            Najděte si na mapě nebo v seznamu kámen ve svém okolí, případně takový,
+            který ještě nemá svého patrona.
+          </p>
         </div>
 
-        <div class="modal-content">
-          <h2 id="detail-name">Jméno</h2>
+        <div class="adopce-step-card">
+          <div class="adopce-step-top">
+            <div class="adopce-step-icon">
+              <i class="fas fa-pen-to-square"></i>
+            </div>
+            <span class="adopce-step-num">02</span>
+          </div>
+          <h4>Přihlaste se k adopci</h4>
+          <p>
+            Vyplňte krátký
+            <a
+              href="https://docs.google.com/forms/d/e/1FAIpQLScLT2iLtJb0NHlcF292ncmFU6wpdhkX5KmfTBtTD81yV9fMKQ/viewform?usp=header"
+              target="_blank"
+              rel="noopener noreferrer"
+              style="color: #111; font-weight: 600; text-decoration: underline; text-decoration-color: #f5c518; text-underline-offset: 3px;"
+            >přihlašovací formulář</a>
+            a staňte se patronem kamene, který pomáhá udržovat jeho památku živou.
+          </p>
+        </div>
 
-          <p id="detail-address" class="address">Adresa</p>
+        <div class="adopce-step-card">
+          <div class="adopce-step-top">
+            <div class="adopce-step-icon">
+              <i class="fas fa-hand-sparkles"></i>
+            </div>
+            <span class="adopce-step-num">03</span>
+          </div>
+          <h4>Pečujte o kámen</h4>
+          <p>
+            Stačí mosaznou destičku šetrně očistit zhruba jednou za tři měsíce a
+            zkontrolovat, že je kámen v pořádku. Datum čištění můžete rovnou
+            zapsat i tady na mapě.
+          </p>
+        </div>
 
+        <div class="adopce-step-card">
+          <div class="adopce-step-top">
+            <div class="adopce-step-icon">
+              <i class="fas fa-book-open"></i>
+            </div>
+            <span class="adopce-step-num">04</span>
+          </div>
+          <h4>Připomeňte si příběh</h4>
+          <p>
+            Seznamte se s osudem člověka, jehož jméno kámen nese — základní údaje
+            najdete přímo v detailu kamene a další prameny na
+            <a
+              href="https://www.holocaust.cz/"
+              target="_blank"
+              rel="noopener noreferrer"
+              style="color: #111; font-weight: 600; text-decoration: underline; text-decoration-color: #f5c518; text-underline-offset: 3px;"
+            >holocaust.cz</a>.
+          </p>
+        </div>
+      </div>
+
+      <div class="adopce-cta-box">
+        <div class="adopce-cta-text">
+          <h4>Chcete se stát patronem kamene?</h4>
+          <p>Vyberte si místo na mapě a dejte nám o sobě vědět přes krátký formulář.</p>
+        </div>
+        <div class="adopce-cta-actions">
+          <a
+            href="https://docs.google.com/forms/d/e/1FAIpQLScLT2iLtJb0NHlcF292ncmFU6wpdhkX5KmfTBtTD81yV9fMKQ/viewform?usp=header"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="adopce-btn-primary"
+          >
+            <i class="fas fa-pen-to-square"></i> Přihlásit se k adopci
+          </a>
+          <a href="#" class="nav-btn adopce-btn-secondary" data-target="map-wrapper">
+            <i class="fas fa-map"></i> Vybrat kámen na mapě
+          </a>
+        </div>
+      </div>
+
+      <p class="adopce-video-tip">
+        Nevíte, jak na samotné leštění? Podívejte se na náš
+        <a href="#" class="nav-btn" data-target="page-cisteni">návod krok za krokem</a>.
+      </p>
+    </div>
+  </div>
+
+  <!-- STRÁNKA 5: ČIŠTĚNÍ KROK ZA KROKEM -->
+  <div id="page-cisteni" class="page">
+    <div class="content-container cisteni-container">
+      <div class="cisteni-header">
+        <span class="adopce-badge">Praktický návod</span>
+        <h2>Jak čistit Stolpersteiny, krok za krokem</h2>
+        <p class="cisteni-subtitle">
+          Mosazná destička časem přirozeně oxiduje a tmavne. Pár minut šetrné
+          péče jí vrátí čitelnost i lesk bez poškození vyrytého písma.
+        </p>
+      </div>
+
+      <div class="cisteni-slider-wrap">
+        <button type="button" id="cisteni-prev" class="cisteni-arrow" aria-label="Předchozí krok">
+          <i class="fas fa-chevron-left"></i>
+        </button>
+
+        <div class="cisteni-slider-viewport" id="cisteni-viewport">
+          <!-- KROK 1 -->
+          <div class="cisteni-slide active">
+            <div class="cisteni-visual">
+              <div class="cisteni-visual-icon"><i class="fas fa-box-open"></i></div>
+              <span class="cisteni-visual-tag">Příprava výbavy</span>
+            </div>
+            <div class="cisteni-body">
+              <span class="cisteni-step-label">KROK 1 / 6</span>
+              <h3>Co si vzít s sebou</h3>
+              <ol class="cisteni-checklist">
+                <li>Gumové rukavice na ochranu rukou</li>
+                <li>Čistič se sodou ve spreji (stačí i obyčejná voda)</li>
+                <li>Měkké čisticí hadříky (ideálně mikrovlákno)</li>
+                <li>Jemný kartáček (např. na nehty) na vyčištění písma</li>
+                <li>Podložka pod kolena nebo srolovaný ručník</li>
+                <li>Jemná houbička na nádobí (nepoužívejte drsnou stranu)</li>
+                <li>Leštidlo na mosaz (např. Brasso)</li>
+                <li>Případně lešticí pasta na kovy (např. Silichrom)</li>
+              </ol>
+            </div>
+          </div>
+
+          <!-- KROK 2 -->
+          <div class="cisteni-slide">
+            <div class="cisteni-visual">
+              <div class="cisteni-visual-icon"><i class="fas fa-droplet"></i></div>
+              <span class="cisteni-visual-tag">Očištění od prachu</span>
+            </div>
+            <div class="cisteni-body">
+              <span class="cisteni-step-label">KROK 2 / 6</span>
+              <h3>Zbavte kámen hrubých nečistot</h3>
+              <p>
+                Nejdřív z povrchu destičky i okolních spár opatrně smette prach,
+                písek a kamínky — kdyby zůstaly pod hadříkem, mohly by mosaz
+                poškrábat.
+              </p>
+              <p>
+                Kámen pak navlhčete vodou nebo sprejem se sodou a jemným kartáčkem
+                uvolněte usazenou špínu přímo z vyrytých písmen.
+              </p>
+            </div>
+          </div>
+
+          <!-- KROK 3 -->
+          <div class="cisteni-slide">
+            <div class="cisteni-visual">
+              <div class="cisteni-visual-icon"><i class="fas fa-pump-soap"></i></div>
+              <span class="cisteni-visual-tag">Aplikace leštidla</span>
+            </div>
+            <div class="cisteni-body">
+              <span class="cisteni-step-label">KROK 3 / 6</span>
+              <h3>Naneste leštidlo na mosaz</h3>
+              <p>
+                Na měkký hadřík nebo jemnou stranu houbičky naneste malé množství
+                leštidla na mosaz (případně pasty na kovy) a rovnoměrně ho
+                rozetřete po celé ploše kamene.
+              </p>
+              <p>
+                Nechte přípravek chvilku působit podle pokynů na obalu, aby stihl
+                uvolnit ztmavlou vrstvu oxidace.
+              </p>
+            </div>
+          </div>
+
+          <!-- KROK 4 -->
+          <div class="cisteni-slide">
+            <div class="cisteni-visual">
+              <div class="cisteni-visual-icon"><i class="fas fa-hand-sparkles"></i></div>
+              <span class="cisteni-visual-tag">Šetrné leštění</span>
+            </div>
+            <div class="cisteni-body">
+              <span class="cisteni-step-label">KROK 4 / 6</span>
+              <h3>Krouživě vyčistěte povrch</h3>
+              <p>
+                Hadříkem jemně, krouživými pohyby rozleštěte celou destičku.
+                Není potřeba silně tlačit — mosaz začne pod přípravkem rychle
+                světlat a písmo krásně vystoupí.
+              </p>
+              <p>
+                Pokud je kámen hodně zašlý, klidně naneste malé množství leštidla
+                ještě jednou.
+              </p>
+            </div>
+          </div>
+
+          <!-- KROK 5 -->
+          <div class="cisteni-slide">
+            <div class="cisteni-visual">
+              <div class="cisteni-visual-icon"><i class="fas fa-sun"></i></div>
+              <span class="cisteni-visual-tag">Finální lesk</span>
+            </div>
+            <div class="cisteni-body">
+              <span class="cisteni-step-label">KROK 5 / 6</span>
+              <h3>Opláchněte a vyleštěte do sucha</h3>
+              <p>
+                Zbytky pasty nebo čističe pečlivě opláchněte čistou vodou (hlavně
+                z rýh kolem písmen, aby v nich nezůstaly bílé stopy).
+              </p>
+              <p>
+                Nakonec destičku osušte a přeleštěte čistým suchým hadříkem.
+                Po skončení po sobě nezapomeňte odnést všechny použité hadříky
+                a obaly.
+              </p>
+            </div>
+          </div>
+
+          <!-- KROK 6 -->
+          <div class="cisteni-slide">
+            <div class="cisteni-visual">
+              <div class="cisteni-visual-icon"><i class="fas fa-calendar-check"></i></div>
+              <span class="cisteni-visual-tag">Aktualizace mapy</span>
+            </div>
+            <div class="cisteni-body">
+              <span class="cisteni-step-label">KROK 6 / 6</span>
+              <h3>Zapište čištění na mapu</h3>
+              <p>
+                Otevřete si detail vyčištěného kamene tady v aplikaci a uložte
+                dnešní datum čištění. Barva bodu se okamžitě aktualizuje, takže
+                ostatní uvidí, že je o kámen čerstvě postaráno.
+              </p>
+              <a href="#" class="nav-btn adopce-btn-primary cisteni-map-btn" data-target="map-wrapper">
+                <i class="fas fa-map"></i> Přejít na mapu
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" id="cisteni-next" class="cisteni-arrow" aria-label="Další krok">
+          <i class="fas fa-chevron-right"></i>
+        </button>
+      </div>
+
+      <div class="cisteni-dots" id="cisteni-dots" aria-label="Přepínání kroků"></div>
+
+      <div class="cisteni-tips-grid">
+        <div class="cisteni-tip-card warning">
+          <h4><i class="fas fa-triangle-exclamation"></i> Čemu se vyhnout</h4>
+          <p>
+            Nepoužívejte drátěnky, ocelové kartáče, brusné papíry ani agresivní
+            kyseliny. Mosaz je měkký kov a hrubé nástroje by mohly vyrytý nápis
+            nenávratně poškodit.
+          </p>
+        </div>
+
+        <div class="cisteni-tip-card">
+          <h4><i class="fab fa-youtube"></i> Raději videonávod?</h4>
+          <p>
+            Podívejte se na krátkou ukázku, jak samotné leštění kamene vypadá v praxi:
+            <a href="https://www.youtube.com/watch?v=VO4xv4_vgj8" target="_blank" rel="noopener noreferrer">
+              Jak čistit Stolpersteine <i class="fas fa-external-link-alt"></i>
+            </a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STRÁNKA 6: SAMOSTATNÁ STRÁNKA KAMENE (PRO POČÍTAČ) -->
+  <div id="page-detail" class="page">
+    <div class="content-container desktop-detail-container">
+      <div class="detail-top-bar">
+        <button type="button" id="btn-detail-back" class="detail-back-btn">
+          <i class="fas fa-arrow-left"></i> Zpět
+        </button>
+        <button type="button" id="page-detail-share-btn" class="detail-share-btn">
+          <i class="fas fa-share-alt"></i> Sdílet odkaz
+        </button>
+      </div>
+
+      <h2 id="page-detail-name" class="desktop-detail-title">Jméno</h2>
+
+      <div id="page-detail-grid" class="desktop-detail-grid">
+        <!-- 1. sloupec: tabulka údajů + tlačítka -->
+        <div class="desktop-detail-left">
+          <table class="detail-meta-table">
+            <tbody>
+              <tr>
+                <th>Místo položení:</th>
+                <td id="page-detail-address">Adresa</td>
+              </tr>
+              <tr>
+                <th>Stav čištění:</th>
+                <td id="page-detail-cleaned">Zjišťuji stav...</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="detail-actions">
+            <button type="button" id="page-detail-show-on-map" class="detail-action-btn primary">
+              <i class="fas fa-map-marker-alt"></i> Zobrazit polohu na mapě
+            </button>
+
+            <a
+              id="page-detail-mapy-btn"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="detail-action-btn"
+            >
+              <i class="fas fa-external-link-alt"></i> Otevřít na Mapy.com
+            </a>
+
+            <a
+              id="page-detail-link"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="detail-action-btn"
+            >
+              <i class="fas fa-tag"></i> Více informací
+            </a>
+          </div>
+        </div>
+
+        <!-- 2. sloupec: fotka kamene -->
+        <div id="page-detail-photo-wrap" class="desktop-detail-center">
+          <img id="page-detail-photo" src="" alt="Fotografie kamene">
+        </div>
+
+        <!-- 3. sloupec: údržba kamene -->
+        <div class="desktop-detail-right">
+          <p class="desktop-detail-side-heading">Údržba kamene:</p>
+          <p id="page-detail-cleaned-side" class="desktop-detail-side-status">Zjišťuji stav...</p>
+
+          <form id="page-cleaning-form" class="desktop-cleaning-form">
+            <label for="page-cleaning-date">Zaznamenat nové čištění:</label>
+            <input type="date" id="page-cleaning-date" required>
+            <button type="submit" class="save-btn">Uložit online</button>
+          </form>
+          <div id="page-cleaning-feedback" class="hidden"></div>
+        </div>
+      </div>
+
+      <hr class="detail-divider">
+
+      <div class="detail-bio-section">
+        <p class="detail-bio-label">Další údaje:</p>
+        <p id="page-detail-bio">Zde budou informace o osobě...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODÁLNÍ OKNO: FILTR SEZNAMU -->
+  <div id="filter-backdrop" class="filter-backdrop">
+    <div class="filter-modal">
+      <div class="filter-modal-header">
+        <h3>Filtrovat</h3>
+        <button type="button" id="btn-filter-reset" class="filter-reset-btn">reset</button>
+      </div>
+
+      <div class="filter-group">
+        <label for="filter-name">Jméno</label>
+        <input type="text" id="filter-name" class="filter-control" placeholder="Hledat jméno...">
+      </div>
+
+      <div class="filter-group">
+        <label for="filter-address">Adresa</label>
+        <select id="filter-address" class="filter-control">
+          <option value="">Všechny adresy</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="filter-status">Stav čištění</label>
+        <select id="filter-status" class="filter-control">
+          <option value="">Všechny stavy</option>
+          <option value="recently-cleaned">Nedávno čištěno (zelená)</option>
+          <option value="medium">Střední stav (oranžová)</option>
+          <option value="needs-cleaning">Potřebuje očistit (červená)</option>
+        </select>
+      </div>
+
+      <button type="button" id="btn-filter-apply" class="filter-apply-btn">Potvrdit</button>
+    </div>
+  </div>
+
+  <!-- PŮVODNÍ KARTA S DETAILY (PRO MOBIL) -->
+  <div id="detail-backdrop" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="image-container">
+        <img id="detail-photo" src="" alt="Fotografie kamene">
+        <button id="close-detail" class="close-card-btn" aria-label="Zavřít detail">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <div class="modal-content">
+        <h2 id="detail-name">Jméno</h2>
+        <p id="detail-address" class="address">Adresa</p>
+
+        <div class="card-action-row">
           <a
             id="detail-mapy-btn"
             href="#"
@@ -160,34 +577,37 @@
             <i class="fas fa-map-marker-alt"></i> Zobrazit na Mapy.com
           </a>
 
-          <p id="detail-bio">Zde budou informace o osobě...</p>
-
-          <hr>
-
-          <div class="cleaning-section">
-            <h3>Údržba kamene</h3>
-
-            <p id="detail-cleaned">Zjišťuji stav...</p>
-
-            <form id="cleaning-form">
-              <label for="cleaning-date">Zaznamenat nové čištění:</label>
-              <input type="date" id="cleaning-date" required>
-              <button type="submit" class="save-btn">Uložit online</button>
-            </form>
-
-            <div id="cleaning-feedback" class="hidden"></div>
-          </div>
-
-          <a
-            id="detail-link"
-            href="#"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="more-link"
-          >
-            Více informací
-          </a>
+          <button type="button" id="card-share-btn" class="pill-btn card-share-btn">
+            <i class="fas fa-share-alt"></i> Sdílet
+          </button>
         </div>
+
+        <p id="detail-bio">Zde budou informace o osobě...</p>
+
+        <hr>
+
+        <div class="cleaning-section">
+          <h3>Údržba kamene</h3>
+          <p id="detail-cleaned">Zjišťuji stav...</p>
+
+          <form id="cleaning-form">
+            <label for="cleaning-date">Zaznamenat nové čištění:</label>
+            <input type="date" id="cleaning-date" required>
+            <button type="submit" class="save-btn">Uložit online</button>
+          </form>
+
+          <div id="cleaning-feedback" class="hidden"></div>
+        </div>
+
+        <a
+          id="detail-link"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="more-link"
+        >
+          Více informací
+        </a>
       </div>
     </div>
   </div>
@@ -196,13 +616,9 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 
-  <!-- Firebase -->
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
-
   <!-- Vlastní data a aplikace -->
-  <script src="data.js"></script>
-  <script src="app.js"></script>
+  <script src="/data.js"></script>
+  <script src="/app.js"></script>
 
 </body>
 </html>

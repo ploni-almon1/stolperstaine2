@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/kameny/:slug", "destination": "/index.html" },
+    { "source": "/kameny/:slug/", "destination": "/index.html" }
+  ]
+}
