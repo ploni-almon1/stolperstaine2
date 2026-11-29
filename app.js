@@ -1,19 +1,7 @@
 // ==========================================
-// 1. INICIALIZACE FIREBASE
+// 1. PRVKY STRÁNKY
 // ==========================================
-const firebaseConfig = {
-  apiKey: "AIzaSyAQFAJsupGxZykuNzHOsYHgm7ROqTIldZQ",
-  authDomain: "stolpersteine-e9ed4.firebaseapp.com",
-  projectId: "stolpersteine-e9ed4",
-  storageBucket: "stolpersteine-e9ed4.firebasestorage.app",
-  messagingSenderId: "953667739912",
-  appId: "1:953667739912:web:e848da54d3ce4540094cbd"
-};
-
-firebase.initializeApp(firebaseConfig);
-const db = firebase.firestore();
-
-let appStones = []; 
+let appStones = [];
 
 const DOM = {
   backdrop: document.getElementById('detail-backdrop'),
@@ -31,7 +19,7 @@ const DOM = {
   hamburgerBtn: document.getElementById('hamburger-btn'),
   mobileMenu: document.getElementById('mobile-menu'),
   headerHamburgerBtn: document.getElementById('header-hamburger-btn'),
-  
+
   // Prvky pro vyhledávání
   btnSearchToggle: document.getElementById('btn-search-toggle'),
   searchBox: document.getElementById('search-box'),
@@ -43,33 +31,38 @@ DOM.dateInput.max = new Date().toISOString().split("T")[0];
 let currentStone = null;
 
 // ==========================================
-// 2. NAČÍTÁNÍ DAT
+// 2. NAČÍTÁNÍ A UKLÁDÁNÍ DAT (AIRTABLE)
 // ==========================================
-function loadSavedData() {
-  db.collection("kameny").onSnapshot((querySnapshot) => {
-    appStones = [];
-    const dbIds = new Set();
-    
-    querySnapshot.forEach((doc) => {
-      appStones.push(doc.data());
-      dbIds.add(Number(doc.id));
-    });
-
-    if (typeof stolpersteine !== 'undefined' && stolpersteine.length > 0) {
-      stolpersteine.forEach(stone => {
-        if (!dbIds.has(stone.id)) {
-          db.collection("kameny").doc(String(stone.id)).set(stone);
-        }
-      });
-    } 
-    renderMarkers();
-  });
+async function loadSavedData() {
+  try {
+    const response = await fetch('/api/kameny');
+    if (!response.ok) throw new Error('API nedostupné');
+    appStones = await response.json();
+  } catch (err) {
+    // Na lokálním live-serveru se načte záloha z data.js
+    console.warn('Načítám lokální zálohu z data.js:', err.message);
+    if (typeof stolpersteine !== 'undefined') {
+      appStones = stolpersteine;
+    }
+  }
+  renderMarkers();
 }
 
-function saveData(id, dateIso) {
-  db.collection("kameny").doc(String(id)).set({
-    lastCleaned: dateIso
-  }, { merge: true }).catch(error => alert("Chyba při ukládání."));
+async function saveData(id, dateIso) {
+  try {
+    const response = await fetch('/api/kameny', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, lastCleaned: dateIso })
+    });
+    if (!response.ok) throw new Error('Chyba ukládání');
+
+    const stone = appStones.find((s) => s.id === id);
+    if (stone) stone.lastCleaned = dateIso;
+    renderMarkers();
+  } catch (error) {
+    alert('Chyba při ukládání data čištění.');
+  }
 }
 
 // ==========================================
@@ -89,9 +82,9 @@ function getCleaningStatus(dateStr) {
   const then = new Date(dateStr);
   const now = new Date();
   const months = (now.getFullYear() - then.getFullYear()) * 12 + (now.getMonth() - then.getMonth());
-  
+
   if (months < FRESH_MONTHS) return "recently-cleaned";
-  if (months < MEDIUM_MONTHS) return "medium"; 
+  if (months < MEDIUM_MONTHS) return "medium";
   return "needs-cleaning";
 }
 
@@ -106,8 +99,8 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
   attribution: '© OpenStreetMap'
 }).addTo(map);
 
-const markersGroup = L.markerClusterGroup(); // Chytrá vrstva pro základní mapu
-const cleaningGroup = L.layerGroup();        // Vrstva s automatickým pavoukem pro STAV
+const markersGroup = L.markerClusterGroup();
+const cleaningGroup = L.layerGroup();
 
 const CustomToolbar = L.Control.extend({
   options: { position: 'topleft' },
@@ -149,14 +142,14 @@ function renderMarkers() {
 
   if (map.hasLayer(markersGroup)) map.removeLayer(markersGroup);
   if (map.hasLayer(cleaningGroup)) map.removeLayer(cleaningGroup);
-  
+
   markersGroup.clearLayers();
   cleaningGroup.clearLayers();
 
   if (isCleaningMode) {
     map.addLayer(cleaningGroup);
     const groupsByCoords = {};
-    
+
     appStones.forEach(stone => {
       const key = `${stone.lat},${stone.lng}`;
       if (!groupsByCoords[key]) groupsByCoords[key] = [];
@@ -165,27 +158,24 @@ function renderMarkers() {
 
     Object.values(groupsByCoords).forEach(group => {
       const size = group.length;
-      
+
       group.forEach((stone, index) => {
         let anchor = [7, 7];
         let lineHtml = '';
 
-        // Automatické generování "pavouka" pomocí CSS a matematiky
         if (size > 1) {
           const angle = index * (2 * Math.PI / size);
-          const radius = 15 + (size * 1.5); // Čím víc kamenů, tím větší pavouk
+          const radius = 15 + (size * 1.5);
           const offsetX = Math.cos(angle) * radius;
           const offsetY = Math.sin(angle) * radius;
           anchor = [7 - offsetX, 7 - offsetY];
-          
-          // Vykreslení propojovací čáry ke středu
+
           const degrees = (angle * 180 / Math.PI) + 180;
           lineHtml = `<div style="position: absolute; top: 6.5px; left: 7px; width: ${radius}px; height: 1.5px; background: rgba(0,0,0,0.4); transform-origin: 0 50%; transform: rotate(${degrees}deg); z-index: 1;"></div>`;
         }
 
         const statusClass = getCleaningStatus(stone.lastCleaned);
-        
-        // Zabalení bodu a čáry do jednoho prvku
+
         const iconHtml = `
           <div style="position: relative; width: 14px; height: 14px;">
             ${lineHtml}
@@ -194,9 +184,9 @@ function renderMarkers() {
         `;
 
         const icon = L.divIcon({
-          className: '', 
-          html: iconHtml, 
-          iconSize: [14, 14], 
+          className: '',
+          html: iconHtml,
+          iconSize: [14, 14],
           iconAnchor: anchor
         });
 
@@ -204,22 +194,21 @@ function renderMarkers() {
           .addTo(cleaningGroup)
           .on('click', () => openDetail(stone));
       });
-      
-      // Nakreslení malého středového bodu, aby to vypadalo přesně jako originální animace
+
       if (size > 1) {
-         const centerIcon = L.divIcon({
-            className: '',
-            html: '<div style="width: 6px; height: 6px; background: rgba(0,0,0,0.6); border-radius: 50%; position: absolute; top: 4px; left: 4px;"></div>',
-            iconSize: [14, 14],
-            iconAnchor: [7, 7]
-         });
-         L.marker([group[0].lat, group[0].lng], { icon: centerIcon, interactive: false }).addTo(cleaningGroup);
+        const centerIcon = L.divIcon({
+          className: '',
+          html: '<div style="width: 6px; height: 6px; background: rgba(0,0,0,0.6); border-radius: 50%; position: absolute; top: 4px; left: 4px;"></div>',
+          iconSize: [14, 14],
+          iconAnchor: [7, 7]
+        });
+        L.marker([group[0].lat, group[0].lng], { icon: centerIcon, interactive: false }).addTo(cleaningGroup);
       }
     });
 
   } else {
     map.addLayer(markersGroup);
-    
+
     appStones.forEach(stone => {
       const icon = L.divIcon({
         className: '', html: `<div class="stone-icon-default"></div>`, iconSize: [14, 14], iconAnchor: [7, 7]
@@ -238,7 +227,7 @@ DOM.btnStav.addEventListener('click', () => {
 
 function openDetail(stone) {
   currentStone = stone;
-  
+
   if (stone.photo) {
     DOM.photo.src = stone.photo;
     DOM.photo.style.display = 'block';
@@ -251,11 +240,20 @@ function openDetail(stone) {
   DOM.address.textContent = stone.address;
   DOM.mapyBtn.href = `https://mapy.com/zakladni?q=${stone.lat}N,${stone.lng}E`;
   DOM.bio.textContent = stone.bio || "Zde budou informace o osobě...";
-  
+
+  if (DOM.link) {
+    if (stone.link && stone.link !== '#') {
+      DOM.link.href = stone.link;
+      DOM.link.style.display = 'inline-block';
+    } else {
+      DOM.link.style.display = 'none';
+    }
+  }
+
   const s = getCleaningStatus(stone.lastCleaned);
   if (s === 'needs-cleaning') DOM.cleaned.textContent = 'Potřebuje očistit.';
   else DOM.cleaned.textContent = `Naposledy čištěno ${formatCz(stone.lastCleaned)}.`;
-  
+
   DOM.dateInput.value = stone.lastCleaned || "";
   DOM.feedback.classList.add('hidden');
   DOM.backdrop.classList.add('active');
@@ -299,31 +297,31 @@ DOM.btnSearchToggle.addEventListener('click', () => {
 DOM.searchInput.addEventListener('input', (e) => {
   const query = normalize(e.target.value);
   DOM.searchSuggestions.innerHTML = '';
-  
+
   if (query.length < 2) {
     DOM.searchSuggestions.classList.add('hidden');
     return;
   }
-  
+
   const matches = appStones.filter(stone => normalize(stone.name).includes(query));
-  
+
   if (matches.length > 0) {
     DOM.searchSuggestions.classList.remove('hidden');
     matches.forEach(stone => {
       const li = document.createElement('li');
       li.textContent = stone.name;
-      
+
       li.addEventListener('click', () => {
         DOM.searchInput.value = '';
         DOM.searchBox.classList.remove('active');
         DOM.btnSearchToggle.classList.remove('active');
         DOM.searchSuggestions.classList.add('hidden');
-        
+
         map.flyTo([stone.lat, stone.lng], 18, { duration: 1.5 });
-        
+
         setTimeout(() => { openDetail(stone); }, 800);
       });
-      
+
       DOM.searchSuggestions.appendChild(li);
     });
   } else {
@@ -350,8 +348,8 @@ document.getElementById('page-uvod').addEventListener('click', () => DOM.mobileM
 navButtons.forEach(btn => {
   btn.addEventListener('click', (e) => {
     const targetId = btn.getAttribute('data-target');
-    if (!targetId) return; 
-    
+    if (!targetId) return;
+
     e.preventDefault();
     navButtons.forEach(b => b.classList.remove('active'));
     document.querySelectorAll(`.nav-btn[data-target="${targetId}"]`).forEach(b => b.classList.add('active'));
