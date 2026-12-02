@@ -7,6 +7,7 @@
   --hlavni-barva-svetla: #fef7d6;
   --hlavni-okraj: #000000;
   --nav-height: 58px;
+  --page-max-width: 1080px;
 }
 
 * {
@@ -37,7 +38,7 @@ html {
 }
 
 /* ==========================================
-   2. SYSTÉM STRÁNEK A SPOLEČNÝ KONTEJNER
+   2. SYSTÉM STRÁNEK A JEDNOTNÝ KONTEJNER
    ========================================== */
 .page {
   display: none;
@@ -66,36 +67,35 @@ html {
   box-sizing: border-box;
 }
 
-#page-uvod {
-  padding: 50px 25px;
-}
-
 .content-container {
-  max-width: 750px;
+  max-width: var(--page-max-width);
   width: 100%;
   margin: 0 auto;
+  padding: 32px 24px 64px;
   font-size: 17px;
-  line-height: 1.6;
+  line-height: 1.65;
   color: #333333;
   text-align: left;
   box-sizing: border-box;
   word-break: break-word;
 }
 
+/* Jednotná velikost hlavního nadpisu na celém webu */
 .content-container h2 {
   font-family: 'Ubuntu', sans-serif;
-  font-size: 38px;
+  font-size: 34px;
+  font-weight: 700;
   color: #0b1a30;
   margin-top: 0;
-  margin-bottom: 25px;
+  margin-bottom: 20px;
   line-height: 1.2;
 }
 
 .content-container p {
-  margin-bottom: 22px;
+  margin-bottom: 20px;
 }
 
-.content-container a:not(.detail-action-btn):not(.adopce-btn-primary):not(.adopce-btn-secondary):not(.cisteni-map-btn) {
+.content-container a:not(.detail-action-btn):not(.adopce-btn-primary):not(.adopce-btn-secondary):not(.cisteni-map-btn):not(.stone-adopt-link) {
   color: var(--hlavni-okraj);
   text-decoration: none;
   font-weight: 600;
@@ -103,7 +103,7 @@ html {
   transition: background-color 0.2s ease;
 }
 
-.content-container a:not(.detail-action-btn):not(.adopce-btn-primary):not(.adopce-btn-secondary):not(.cisteni-map-btn):hover {
+.content-container a:not(.detail-action-btn):not(.adopce-btn-primary):not(.adopce-btn-secondary):not(.cisteni-map-btn):not(.stone-adopt-link):hover {
   background-color: var(--hlavni-barva);
 }
 
@@ -318,15 +318,96 @@ html {
 .pill-btn {
   height: 38px !important;
   border-radius: 19px;
-  padding: 0 20px;
+  padding: 0 18px;
   font-size: 15px;
   font-weight: 700;
   font-family: 'Inter', sans-serif;
+  gap: 8px;
+  white-space: nowrap;
 }
 
 #btn-stav.active,
 #btn-search-toggle.active {
   background-color: var(--hlavni-barva);
+}
+
+/* Rozbalovací nabídka stavu na mapě */
+.stav-dropdown {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.stav-caret {
+  font-size: 11px;
+  transition: transform 0.2s ease;
+}
+
+.stav-dropdown.open .stav-caret {
+  transform: rotate(180deg);
+}
+
+.stav-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 156px;
+  background: #ffffff;
+  border: 1.5px solid var(--hlavni-okraj);
+  border-radius: 14px;
+  padding: 5px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 1100;
+}
+
+.stav-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #111111;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.stav-option:hover {
+  background: #f4f5f7;
+}
+
+.stav-option.active {
+  background: var(--hlavni-barva-svetla);
+  font-weight: 700;
+}
+
+.stav-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.5px solid var(--hlavni-okraj);
+  flex-shrink: 0;
+}
+
+.stav-dot.default {
+  background: var(--hlavni-barva);
+}
+
+.stav-dot.cleaning {
+  background: linear-gradient(135deg, #2ecc71 50%, #e74c3c 50%);
+  border-color: #333333;
+}
+
+.stav-dot.adoption {
+  background: linear-gradient(135deg, var(--hlavni-barva) 50%, #b8bec8 50%);
 }
 
 .search-box {
@@ -382,11 +463,13 @@ html {
   background-color: #f4f4f4;
 }
 
-/* Barevné tečky kamenů */
+/* Barevné tečky kamenů na mapě (čištění i adopce) */
 .stone-icon-default,
 .recently-cleaned,
 .medium,
-.needs-cleaning {
+.needs-cleaning,
+.adoption-free,
+.adoption-taken {
   border-radius: 50%;
   width: 14px;
   height: 14px;
@@ -394,9 +477,15 @@ html {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 
-.stone-icon-default {
+.stone-icon-default,
+.adoption-free {
   background-color: var(--hlavni-barva);
   border: 1.5px solid var(--hlavni-okraj);
+}
+
+.adoption-taken {
+  background-color: #b8bec8;
+  border: 1.5px solid #6f7682;
 }
 
 .recently-cleaned {
@@ -453,7 +542,17 @@ html {
 
 .custom-stone-popup .leaflet-popup-content {
   margin: 14px 16px;
-  min-width: 210px;
+  min-width: 220px;
+}
+
+.stone-popup-photo {
+  width: 100%;
+  height: 210px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  display: block;
+  background: #f3f4f6;
 }
 
 .stone-popup-card h3 {
@@ -463,37 +562,81 @@ html {
 }
 
 .stone-popup-address {
-  margin: 0 0 12px 0;
+  margin: 0 0 10px 0;
   font-size: 13px;
   color: #555555;
 }
 
-.stone-popup-photo {
-  width: 100%;
-  max-height: 200px;
-  object-fit: cover;
-  border-radius: 10px;
-  margin-bottom: 12px;
-  display: block;
+.stone-popup-adopted {
+  margin: 0 0 12px 0;
+  font-size: 13px;
+  color: #888f9b;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
-.stone-popup-btn {
-  display: inline-block;
-  padding: 10px 20px;
+.stone-popup-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stone-popup-btn,
+.stone-popup-adopt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 18px;
   border: none;
   border-radius: 999px;
-  background: #111111;
-  color: #ffffff;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.4px;
+  text-decoration: none;
   cursor: pointer;
+  text-align: center;
+}
+
+.stone-popup-btn {
+  background: #111111;
+  color: #ffffff;
 }
 
 .stone-popup-btn:hover {
   background: #333333;
+}
+
+.stone-popup-adopt-btn {
+  background: var(--hlavni-barva);
+  color: #111111 !important;
+}
+
+.stone-popup-adopt-btn:hover {
+  background: var(--hlavni-barva-tmavsi);
+}
+
+.stone-popup-holocaust-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 2px;
+  padding: 4px 0;
+  color: #222222 !important;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.stone-popup-holocaust-link:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--hlavni-barva);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
 }
 
 /* ==========================================
@@ -545,6 +688,11 @@ html {
   background: var(--hlavni-barva);
 }
 
+.image-container.no-photo {
+  aspect-ratio: auto;
+  height: 60px;
+}
+
 #detail-photo {
   width: 100%;
   height: 100%;
@@ -572,16 +720,48 @@ html {
 }
 
 .modal-content {
-  padding: 25px;
+  padding: 22px 24px 25px;
   overflow-y: auto;
   flex: 1;
 }
 
+.modal-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 5px;
+}
+
 #detail-name {
   font-family: 'Ubuntu', sans-serif;
-  font-size: 26px;
-  margin: 0 0 5px 0;
+  font-size: 25px;
+  line-height: 1.2;
+  margin: 0;
   color: #111111;
+}
+
+/* Čistá ikonka sdílení vpravo nahoře (bez bubliny a bez textu) */
+.card-share-icon-btn {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 4px;
+  margin-top: 2px;
+  color: #444444;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.card-share-icon-btn:active {
+  transform: scale(0.92);
+}
+
+.card-share-icon-btn.copied {
+  color: #27ae60;
 }
 
 .address {
@@ -595,8 +775,8 @@ html {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 18px;
+  gap: 10px;
+  margin-bottom: 16px;
 }
 
 .mapy-btn {
@@ -611,18 +791,28 @@ html {
   background-color: #fce144;
 }
 
-.card-share-btn {
-  background: #f3f4f6;
-  color: #222222;
-  border: 1px solid #d5d9e0;
-  gap: 6px;
-  font-weight: 600;
+.adopt-card-btn {
+  background-color: #111111;
+  color: #ffffff;
+  border-color: #111111;
+  text-decoration: none;
+  display: inline-flex;
+  width: fit-content;
+  gap: 8px;
+  font-size: 14px;
 }
 
-.card-share-btn.copied {
-  background: #e8f9ee;
-  border-color: #27ae60;
-  color: #1e8449;
+.adopt-card-btn:hover {
+  background-color: #333333;
+}
+
+.adopted-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 16px 0;
+  font-size: 14px;
+  color: #888f9b;
 }
 
 #detail-bio {
@@ -688,17 +878,12 @@ html {
 /* ==========================================
    6. STRÁNKA SEZNAM A VYSKAKOVACÍ FILTR
    ========================================== */
-.list-page-container {
-  max-width: 800px;
-  padding: 28px 16px 50px;
-}
-
 .list-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  margin-bottom: 20px;
+  margin-bottom: 22px;
 }
 
 .list-header h2 {
@@ -722,6 +907,8 @@ html {
   font-family: inherit;
   font-size: 14px;
   font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
 }
@@ -742,8 +929,8 @@ html {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
+  gap: 14px;
+  padding: 14px 18px;
   background: #ffffff;
   border: 1px solid #eceef2;
   border-radius: 14px;
@@ -756,6 +943,10 @@ html {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
 }
 
+.stone-list-info {
+  min-width: 0;
+}
+
 .stone-list-info h4 {
   margin: 0 0 4px 0;
   font-size: 16px;
@@ -766,6 +957,50 @@ html {
   margin: 0;
   font-size: 13px;
   color: #666666;
+}
+
+.stone-list-status {
+  flex-shrink: 0;
+}
+
+/* Adoptováno = světle šedé, neklikací */
+.stone-adopted-label {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 500;
+  color: #a3a9b5;
+  white-space: nowrap;
+  user-select: none;
+}
+
+/* Volný = čistý tmavý textový odkaz bez bubliny */
+.stone-adopt-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: #222222;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.15s ease;
+}
+
+.stone-adopt-link i {
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.stone-adopt-link:hover {
+  color: #000000;
+  text-decoration: underline;
+  text-decoration-color: var(--hlavni-barva);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
 }
 
 .stone-list-empty {
@@ -826,6 +1061,7 @@ html {
 }
 
 .filter-group {
+  position: relative;
   margin-bottom: 18px;
 }
 
@@ -849,6 +1085,41 @@ html {
   color: #111111;
 }
 
+/* Našeptávač jmen ve filtru */
+.filter-suggestions {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: #ffffff;
+  border: 1px solid #d5d9e0;
+  border-radius: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+  max-height: 190px;
+  overflow-y: auto;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+  z-index: 20;
+}
+
+.filter-suggestions li {
+  padding: 10px 14px;
+  font-size: 14px;
+  color: #111111;
+  cursor: pointer;
+  border-bottom: 1px solid #f0f2f5;
+  transition: background 0.15s ease;
+}
+
+.filter-suggestions li:last-child {
+  border-bottom: none;
+}
+
+.filter-suggestions li:hover {
+  background: var(--hlavni-barva-svetla);
+}
+
 .filter-apply-btn {
   margin-top: 8px;
   padding: 13px 32px;
@@ -869,11 +1140,6 @@ html {
 /* ==========================================
    7. SAMOSTATNÁ STRÁNKA KAMENE (POČÍTAČ)
    ========================================== */
-.desktop-detail-container {
-  max-width: 1120px;
-  padding: 28px 24px 60px;
-}
-
 .detail-top-bar {
   display: flex;
   justify-content: space-between;
@@ -911,10 +1177,7 @@ html {
 }
 
 .desktop-detail-title {
-  margin: 0 0 28px 0;
-  font-size: 36px;
-  font-weight: 700;
-  color: #0b1b3a;
+  margin-bottom: 28px;
 }
 
 .desktop-detail-grid {
@@ -996,6 +1259,16 @@ html {
   background: #333333;
 }
 
+.detail-action-btn.adopt {
+  background: var(--hlavni-barva);
+  color: #111111;
+  border-color: var(--hlavni-barva);
+}
+
+.detail-action-btn.adopt:hover {
+  background: var(--hlavni-barva-tmavsi);
+}
+
 .desktop-detail-center img {
   width: 100%;
   max-width: 340px;
@@ -1059,20 +1332,13 @@ html {
   line-height: 1.7;
   color: #222222;
   white-space: pre-line;
-  max-width: 760px;
 }
 
 /* ==========================================
    8. STRÁNKA ADOPCE
    ========================================== */
-.adopce-container {
-  max-width: 1080px;
-  padding: 28px 20px 64px;
-}
-
 .adopce-hero {
-  max-width: 740px;
-  margin-bottom: 42px;
+  margin-bottom: 40px;
 }
 
 .adopce-badge {
@@ -1088,10 +1354,7 @@ html {
 }
 
 .adopce-hero h2 {
-  margin: 0 0 18px 0;
-  font-size: 34px;
-  line-height: 1.2;
-  color: #0b1b3a;
+  margin-bottom: 18px;
 }
 
 .adopce-lead {
@@ -1247,21 +1510,12 @@ html {
 /* ==========================================
    9. STRÁNKA ČIŠTĚNÍ (PRŮVODCE KROK ZA KROKEM)
    ========================================== */
-.cisteni-container {
-  max-width: 1020px;
-  padding: 28px 20px 64px;
-}
-
 .cisteni-header {
-  max-width: 720px;
   margin-bottom: 32px;
 }
 
 .cisteni-header h2 {
-  margin: 0 0 12px 0;
-  font-size: 34px;
-  line-height: 1.2;
-  color: #0b1b3a;
+  margin-bottom: 12px;
 }
 
 .cisteni-subtitle {
@@ -1494,8 +1748,31 @@ html {
     min-height: calc(var(--nav-height) + env(safe-area-inset-top, 0px));
   }
 
-  #page-uvod {
-    padding: 25px 20px 50px;
+  .content-container {
+    padding: 22px 16px 48px;
+  }
+
+  /* Jednotný menší nadpis na mobilu všude */
+  .content-container h2 {
+    font-size: 26px;
+  }
+
+  .filter-trigger-btn {
+    padding: 9px 15px;
+    font-size: 14px;
+  }
+
+  .stone-list-item {
+    padding: 13px 14px;
+  }
+
+  .stone-adopt-link {
+    padding: 4px 0;
+    font-size: 12px;
+  }
+
+  .stone-adopted-label {
+    font-size: 12px;
   }
 
   .leaflet-top .leaflet-control:first-child {
@@ -1517,10 +1794,6 @@ html {
   #search-input,
   .suggestions-list {
     width: 100% !important;
-  }
-
-  .cisteni-header h2 {
-    font-size: 26px;
   }
 
   .cisteni-slider-wrap {
@@ -1558,10 +1831,6 @@ html {
 }
 
 @media (max-width: 640px) {
-  .adopce-hero h2 {
-    font-size: 26px;
-  }
-
   .adopce-steps-grid {
     grid-template-columns: 1fr;
   }

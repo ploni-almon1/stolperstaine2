@@ -1,3 +1,39 @@
+function getField(fields, ...candidates) {
+  const keys = Object.keys(fields);
+  for (const name of candidates) {
+    if (fields[name] !== undefined && fields[name] !== null && fields[name] !== '') {
+      return fields[name];
+    }
+    const lower = name.toLowerCase();
+    const match = keys.find((k) => k.toLowerCase() === lower);
+    if (match && fields[match] !== undefined && fields[match] !== null && fields[match] !== '') {
+      return fields[match];
+    }
+  }
+  return '';
+}
+
+function extractPhotoUrl(f) {
+  const raw = getField(f, 'Fotka', 'Foto', 'Fotografie', 'Obrazek', 'Obrázek', 'Image', 'Photo', 'Fotky');
+  if (Array.isArray(raw) && raw[0]) {
+    const url = raw[0].url || (raw[0].thumbnails && raw[0].thumbnails.large ? raw[0].thumbnails.large.url : '');
+    if (url) return url;
+  }
+  if (typeof raw === 'string' && raw.trim()) {
+    return raw.trim();
+  }
+
+  // Pojistka: najde jakýkoli jiný sloupec s obrázkovou přílohou v Airtable
+  for (const val of Object.values(f)) {
+    if (Array.isArray(val) && val[0] && typeof val[0] === 'object' && val[0].url) {
+      const isImg = (val[0].type && val[0].type.startsWith('image/')) || Boolean(val[0].thumbnails);
+      if (isImg) return val[0].url;
+    }
+  }
+
+  return '';
+}
+
 export default async function handler(req, res) {
   const BASE_ID = process.env.AIRTABLE_BASE_ID;
   const TOKEN = process.env.AIRTABLE_TOKEN;
@@ -34,14 +70,15 @@ export default async function handler(req, res) {
           const f = rec.fields;
           return {
             id: rec.id,
-            name: f.Jmeno || 'Bez jména',
-            address: f.Adresa || '',
+            name: getField(f, 'Jmeno', 'Jméno') || 'Bez jména',
+            address: getField(f, 'Adresa') || '',
             lat: Number(f.Lat),
             lng: Number(f.Lng),
-            bio: f.Popis || '',
-            photo: f.Fotka && f.Fotka[0] ? f.Fotka[0].url : '',
-            link: f.Odkaz || '',
-            lastCleaned: f.PosledniCisteni || '',
+            bio: getField(f, 'Popis') || '',
+            photo: extractPhotoUrl(f),
+            link: String(getField(f, 'odkaz', 'Odkaz', 'Holocaust', 'Link') || '').trim(),
+            lastCleaned: getField(f, 'PosledniCisteni') || '',
+            adopted: Boolean(getField(f, 'Adoptovano', 'Adoptováno')),
           };
         });
 
