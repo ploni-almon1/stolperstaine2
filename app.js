@@ -405,7 +405,14 @@ function openMapPopup(stone) {
 
   wrap.appendChild(actions);
 
-  popup = L.popup({ maxWidth: 280, minWidth: 230, className: 'custom-stone-popup' })
+  popup = L.popup({
+    maxWidth: 280,
+    minWidth: 230,
+    autoPan: true,
+    autoPanPaddingTopLeft: [24, 24],
+    autoPanPaddingBottomRight: [24, 24],
+    className: 'custom-stone-popup'
+  })
     .setLatLng([stone.lat, stone.lng])
     .setContent(wrap)
     .openOn(map);
@@ -896,8 +903,10 @@ DOM.searchInput.addEventListener('input', (e) => {
         DOM.btnSearchToggle.classList.remove('active');
         DOM.searchSuggestions.classList.add('hidden');
 
-        map.flyTo([stone.lat, stone.lng], 18, { duration: 1.2 });
-        setTimeout(() => { handleMarkerClick(stone); }, 700);
+        map.once('moveend', () => {
+          handleMarkerClick(stone);
+        });
+        map.flyTo([stone.lat, stone.lng], 18, { duration: 1.0 });
       });
 
       DOM.searchSuggestions.appendChild(li);
