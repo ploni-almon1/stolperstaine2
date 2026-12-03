@@ -107,6 +107,22 @@ html {
   background-color: var(--hlavni-barva);
 }
 
+/* Úvodní obrázek z Airtable */
+.uvod-photo-wrap {
+  margin: 0 0 26px 0;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  background: #f6f7f9;
+}
+
+#uvod-photo {
+  width: 100%;
+  max-height: 440px;
+  object-fit: cover;
+  display: block;
+}
+
 /* ==========================================
    3. HORNÍ NAVIGACE A MOBILNÍ MENU
    ========================================== */
@@ -338,12 +354,7 @@ html {
 }
 
 .stav-caret {
-  font-size: 11px;
-  transition: transform 0.2s ease;
-}
-
-.stav-dropdown.open .stav-caret {
-  transform: rotate(180deg);
+  display: none;
 }
 
 .stav-menu {
@@ -1158,8 +1169,7 @@ html {
   margin-bottom: 24px;
 }
 
-.detail-back-btn,
-.detail-share-btn {
+.detail-back-btn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -1175,15 +1185,8 @@ html {
   transition: background 0.15s ease, border-color 0.15s ease;
 }
 
-.detail-back-btn:hover,
-.detail-share-btn:hover {
+.detail-back-btn:hover {
   background: #f5f6f8;
-}
-
-.detail-share-btn.copied {
-  background: #e8f9ee;
-  border-color: #27ae60;
-  color: #1e8449;
 }
 
 .desktop-detail-title {
@@ -1349,18 +1352,6 @@ html {
    ========================================== */
 .adopce-hero {
   margin-bottom: 40px;
-}
-
-.adopce-badge {
-  display: inline-block;
-  padding: 5px 12px;
-  margin-bottom: 14px;
-  border-radius: 999px;
-  background: var(--hlavni-barva-svetla);
-  color: #8a6d00;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.2px;
 }
 
 .adopce-hero h2 {
@@ -1598,6 +1589,24 @@ html {
   gap: 16px;
   padding: 24px;
   text-align: center;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.cisteni-visual.has-photo {
+  padding: 0;
+  border: none;
+  background: #f6f7f9;
+}
+
+.cisteni-visual-photo {
+  width: 100%;
+  height: 100%;
+  min-height: 280px;
+  max-height: 360px;
+  object-fit: cover;
+  display: block;
+  border-radius: 16px;
 }
 
 .cisteni-visual-icon {
@@ -1826,6 +1835,11 @@ html {
   .cisteni-visual {
     min-height: 140px;
     padding: 18px;
+  }
+
+  .cisteni-visual-photo {
+    min-height: 180px;
+    max-height: 240px;
   }
 
   .cisteni-visual-icon {

@@ -2,6 +2,8 @@
 // 1. PRVKY STRÁNKY A POMOCNÉ FUNKCE
 // ==========================================
 let appStones = [];
+let appCleaningPhotos = {};
+let appIntroPhoto = '';
 let currentStone = null;
 let previousPageId = 'map-wrapper';
 let mapMode = 'default'; // 'default' | 'cleaning' | 'adoption'
@@ -137,6 +139,10 @@ function getSlugFromUrl() {
 }
 
 const DOM = {
+  // Úvodní fotka z Airtable
+  uvodPhotoWrap: document.getElementById('uvod-photo-wrap'),
+  uvodPhoto: document.getElementById('uvod-photo'),
+
   // Mobilní karta (původní modál)
   backdrop: document.getElementById('detail-backdrop'),
   imageContainer: document.querySelector('#detail-backdrop .image-container'),
@@ -159,7 +165,6 @@ const DOM = {
   pagePhoto: document.getElementById('page-detail-photo'),
   pageName: document.getElementById('page-detail-name'),
   pageAddress: document.getElementById('page-detail-address'),
-  pageCleaned: document.getElementById('page-detail-cleaned'),
   pageAdoption: document.getElementById('page-detail-adoption'),
   pageAdoptBtn: document.getElementById('page-detail-adopt-btn'),
   pageCleanedSide: document.getElementById('page-detail-cleaned-side'),
@@ -168,7 +173,6 @@ const DOM = {
   pageLink: document.getElementById('page-detail-link'),
   pageBio: document.getElementById('page-detail-bio'),
   pageBackBtn: document.getElementById('btn-detail-back'),
-  pageShareBtn: document.getElementById('page-detail-share-btn'),
   pageDateInput: document.getElementById('page-cleaning-date'),
   pageFeedback: document.getElementById('page-cleaning-feedback'),
 
@@ -197,11 +201,62 @@ if (DOM.pageDateInput) DOM.pageDateInput.max = todayIso;
 // ==========================================
 // 2. NAČÍTÁNÍ A UKLÁDÁNÍ DAT (AIRTABLE)
 // ==========================================
+function applyDynamicPhotos() {
+  // 1) Úvodní obrázek z tabulky Nastaveni
+  if (DOM.uvodPhotoWrap && DOM.uvodPhoto) {
+    const introUrl = resolvePhotoUrl(appIntroPhoto);
+    if (introUrl) {
+      DOM.uvodPhoto.src = introUrl;
+      DOM.uvodPhotoWrap.classList.remove('hidden');
+      DOM.uvodPhoto.onerror = () => {
+        DOM.uvodPhotoWrap.classList.add('hidden');
+      };
+    } else {
+      DOM.uvodPhotoWrap.classList.add('hidden');
+    }
+  }
+
+  // 2) Fotky ke krokům čištění (1 až 6) z tabulky NavodCisteni
+  document.querySelectorAll('#page-cisteni .cisteni-slide').forEach((slide, idx) => {
+    const stepNum = Number(slide.dataset.step) || idx + 1;
+    const photoUrl = resolvePhotoUrl(appCleaningPhotos[stepNum]);
+    if (!photoUrl) return;
+
+    const visual = slide.querySelector('.cisteni-visual');
+    if (!visual) return;
+
+    if (!visual.dataset.defaultHtml) {
+      visual.dataset.defaultHtml = visual.innerHTML;
+    }
+
+    const img = document.createElement('img');
+    img.src = photoUrl;
+    img.alt = `Krok ${stepNum} čištění`;
+    img.className = 'cisteni-visual-photo';
+    img.onerror = () => {
+      visual.classList.remove('has-photo');
+      visual.innerHTML = visual.dataset.defaultHtml;
+    };
+
+    visual.innerHTML = '';
+    visual.classList.add('has-photo');
+    visual.appendChild(img);
+  });
+}
+
 async function loadSavedData() {
   try {
     const response = await fetch('/api/kameny');
     if (!response.ok) throw new Error('API nedostupné');
-    appStones = await response.json();
+    const payload = await response.json();
+
+    if (Array.isArray(payload)) {
+      appStones = payload;
+    } else {
+      appStones = Array.isArray(payload.stones) ? payload.stones : [];
+      appCleaningPhotos = payload.cleaningPhotos || {};
+      appIntroPhoto = payload.introPhoto || '';
+    }
 
     // Doplnění fotky a odkazu ze zálohy data.js podle jména nebo souřadnic, pokud v Airtable chybí
     if (typeof stolpersteine !== 'undefined' && Array.isArray(stolpersteine)) {
@@ -238,6 +293,7 @@ async function loadSavedData() {
       }));
     }
   }
+  applyDynamicPhotos();
   renderMarkers();
   populateAddressFilter();
   renderList();
@@ -475,6 +531,8 @@ function renderMarkers() {
           ? getCleaningStatus(stone.lastCleaned)
           : (stone.adopted ? 'adoption-taken' : 'adoption-free');
 
+        const isDisabledInAdoption = mapMode === 'adoption' && stone.adopted;
+
         const iconHtml = `
           <div style="position: relative; width: 14px; height: 14px;">
             ${lineHtml}
@@ -489,9 +547,14 @@ function renderMarkers() {
           iconAnchor: anchor
         });
 
-        L.marker([stone.lat, stone.lng], { icon })
-          .addTo(statusGroup)
-          .on('click', () => handleMarkerClick(stone));
+        const marker = L.marker([stone.lat, stone.lng], {
+          icon,
+          interactive: !isDisabledInAdoption
+        }).addTo(statusGroup);
+
+        if (!isDisabledInAdoption) {
+          marker.on('click', () => handleMarkerClick(stone));
+        }
       });
 
       if (size > 1) {
@@ -543,6 +606,7 @@ function setMapMode(mode) {
   });
 
   closeStavMenu();
+  map.closePopup();
   renderMarkers();
 }
 
@@ -697,7 +761,6 @@ function openDesktopPage(stone, pushUrl = true) {
   DOM.pageName.textContent = stone.name;
   DOM.pageAddress.textContent = stone.address || 'Neuvedeno';
   const cleanedText = getCleaningText(stone.lastCleaned);
-  DOM.pageCleaned.textContent = cleanedText;
   DOM.pageCleanedSide.textContent = cleanedText;
   DOM.pageMapyBtn.href = `https://mapy.com/zakladni?q=${stone.lat}N,${stone.lng}E`;
   DOM.pageBio.textContent = stone.bio || "Zde budou doplněny podrobnější informace o osobě.";
@@ -801,7 +864,7 @@ if (DOM.pageShowOnMapBtn) {
   });
 }
 
-// Sdílení odkazu (počítač = tlačítko s textem, mobil = čistá ikonka)
+// Sdílení odkazu (mobil = čistá tenká ikonka)
 async function copyCurrentStoneLink(btnEl, defaultHtml, copiedHtml) {
   if (!currentStone) return;
   const shareUrl = getStoneUrl(currentStone);
@@ -824,16 +887,6 @@ async function copyCurrentStoneLink(btnEl, defaultHtml, copiedHtml) {
   }, 2500);
 }
 
-if (DOM.pageShareBtn) {
-  DOM.pageShareBtn.addEventListener('click', () =>
-    copyCurrentStoneLink(
-      DOM.pageShareBtn,
-      '<i class="fas fa-share-alt"></i> Sdílet odkaz',
-      '<i class="fas fa-check"></i> Zkopírováno'
-    )
-  );
-}
-
 if (DOM.cardShareBtn) {
   DOM.cardShareBtn.addEventListener('click', () =>
     copyCurrentStoneLink(
@@ -852,7 +905,6 @@ function handleCleaningSubmit(e, dateInputEl, feedbackEl) {
 
   const text = `Naposledy čištěno ${formatCz(dateInputEl.value)}.`;
   DOM.cleaned.textContent = text;
-  DOM.pageCleaned.textContent = text;
   DOM.pageCleanedSide.textContent = text;
 
   feedbackEl.textContent = 'Uloženo.';
@@ -951,6 +1003,12 @@ navButtons.forEach(btn => {
     if (!targetId) return;
     e.preventDefault();
     showPage(targetId, true);
+
+    const requestedMode = btn.getAttribute('data-map-mode');
+    if (targetId === 'map-wrapper' && requestedMode) {
+      setMapMode(requestedMode);
+    }
+
     if (targetId === 'page-seznam') {
       populateAddressFilter();
       renderList();

@@ -72,6 +72,10 @@
     <div class="content-container">
       <h2>Stolpersteine Pardubice</h2>
 
+      <div id="uvod-photo-wrap" class="uvod-photo-wrap hidden">
+        <img id="uvod-photo" src="" alt="Stolpersteine Pardubice">
+      </div>
+
       <p>
         Projekt Kameny zmizelých (Stolpersteine) vytvořil německý umělec Gunter
         Demnig, který první kámen položil v roce 1992. V České republice se
@@ -160,7 +164,6 @@
   <div id="page-adopce" class="page">
     <div class="content-container adopce-container">
       <div class="adopce-hero">
-        <span class="adopce-badge">Péče o paměť v Pardubicích</span>
         <h2>Adoptujte si kámen zmizelých</h2>
         <p class="adopce-lead">
           Kameny v chodnících připomínají konkrétní sousedy, kteří z našeho města
@@ -260,7 +263,7 @@
           >
             <i class="fas fa-pen-to-square"></i> Přihlásit se k adopci
           </a>
-          <a href="#" class="nav-btn adopce-btn-secondary" data-target="map-wrapper">
+          <a href="#" class="nav-btn adopce-btn-secondary" data-target="map-wrapper" data-map-mode="adoption">
             <i class="fas fa-map"></i> Vybrat kámen na mapě
           </a>
         </div>
@@ -277,7 +280,6 @@
   <div id="page-cisteni" class="page">
     <div class="content-container cisteni-container">
       <div class="cisteni-header">
-        <span class="adopce-badge">Praktický návod</span>
         <h2>Jak čistit Stolpersteiny, krok za krokem</h2>
         <p class="cisteni-subtitle">
           Mosazná destička časem přirozeně oxiduje a tmavne. Pár minut šetrné
@@ -292,7 +294,7 @@
 
         <div class="cisteni-slider-viewport" id="cisteni-viewport">
           <!-- KROK 1 -->
-          <div class="cisteni-slide active">
+          <div class="cisteni-slide active" data-step="1">
             <div class="cisteni-visual">
               <div class="cisteni-visual-icon"><i class="fas fa-box-open"></i></div>
               <span class="cisteni-visual-tag">Příprava výbavy</span>
@@ -314,7 +316,7 @@
           </div>
 
           <!-- KROK 2 -->
-          <div class="cisteni-slide">
+          <div class="cisteni-slide" data-step="2">
             <div class="cisteni-visual">
               <div class="cisteni-visual-icon"><i class="fas fa-droplet"></i></div>
               <span class="cisteni-visual-tag">Očištění od prachu</span>
@@ -335,7 +337,7 @@
           </div>
 
           <!-- KROK 3 -->
-          <div class="cisteni-slide">
+          <div class="cisteni-slide" data-step="3">
             <div class="cisteni-visual">
               <div class="cisteni-visual-icon"><i class="fas fa-pump-soap"></i></div>
               <span class="cisteni-visual-tag">Aplikace leštidla</span>
@@ -356,7 +358,7 @@
           </div>
 
           <!-- KROK 4 -->
-          <div class="cisteni-slide">
+          <div class="cisteni-slide" data-step="4">
             <div class="cisteni-visual">
               <div class="cisteni-visual-icon"><i class="fas fa-hand-sparkles"></i></div>
               <span class="cisteni-visual-tag">Šetrné leštění</span>
@@ -377,7 +379,7 @@
           </div>
 
           <!-- KROK 5 -->
-          <div class="cisteni-slide">
+          <div class="cisteni-slide" data-step="5">
             <div class="cisteni-visual">
               <div class="cisteni-visual-icon"><i class="fas fa-sun"></i></div>
               <span class="cisteni-visual-tag">Finální lesk</span>
@@ -398,7 +400,7 @@
           </div>
 
           <!-- KROK 6 -->
-          <div class="cisteni-slide">
+          <div class="cisteni-slide" data-step="6">
             <div class="cisteni-visual">
               <div class="cisteni-visual-icon"><i class="fas fa-calendar-check"></i></div>
               <span class="cisteni-visual-tag">Aktualizace mapy</span>
@@ -455,9 +457,6 @@
         <button type="button" id="btn-detail-back" class="detail-back-btn">
           <i class="fas fa-arrow-left"></i> Zpět
         </button>
-        <button type="button" id="page-detail-share-btn" class="detail-share-btn">
-          <i class="fas fa-share-alt"></i> Sdílet odkaz
-        </button>
       </div>
 
       <h2 id="page-detail-name" class="desktop-detail-title">Jméno</h2>
@@ -470,10 +469,6 @@
               <tr>
                 <th>Místo položení:</th>
                 <td id="page-detail-address">Adresa</td>
-              </tr>
-              <tr>
-                <th>Stav čištění:</th>
-                <td id="page-detail-cleaned">Zjišťuji stav...</td>
               </tr>
               <tr>
                 <th>Stav adopce:</th>

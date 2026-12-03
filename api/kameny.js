@@ -23,7 +23,6 @@ function extractPhotoUrl(f) {
     return raw.trim();
   }
 
-  // Pojistka: najde jakýkoli jiný sloupec s obrázkovou přílohou v Airtable
   for (const val of Object.values(f)) {
     if (Array.isArray(val) && val[0] && typeof val[0] === 'object' && val[0].url) {
       const isImg = (val[0].type && val[0].type.startsWith('image/')) || Boolean(val[0].thumbnails);
@@ -32,6 +31,23 @@ function extractPhotoUrl(f) {
   }
 
   return '';
+}
+
+async function fetchAirtableTable(baseId, tableName, headers) {
+  const baseUrl = `https://api.airtable.com/v0/${baseId}/${encodeURIComponent(tableName)}`;
+  let allRecords = [];
+  let offset = null;
+
+  do {
+    const url = offset ? `${baseUrl}?offset=${offset}` : baseUrl;
+    const response = await fetch(url, { headers });
+    if (!response.ok) throw new Error(`Airtable (${tableName}) chyba: ${response.status}`);
+    const data = await response.json();
+    allRecords = allRecords.concat(data.records || []);
+    offset = data.offset;
+  } while (offset);
+
+  return allRecords;
 }
 
 export default async function handler(req, res) {
@@ -43,28 +59,21 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: 'Chybí AIRTABLE_BASE_ID nebo AIRTABLE_TOKEN ve Vercelu.' });
   }
 
-  const baseUrl = `https://api.airtable.com/v0/${BASE_ID}/${encodeURIComponent(TABLE_NAME)}`;
   const headers = {
     Authorization: `Bearer ${TOKEN}`,
     'Content-Type': 'application/json',
   };
 
-  // 1. NAČTENÍ VŠECH KAMENŮ (GET)
+  // 1. NAČTENÍ VŠECH DAT (GET)
   if (req.method === 'GET') {
     try {
-      let allRecords = [];
-      let offset = null;
+      const [mistaRecords, navodRecords, nastaveniRecords] = await Promise.all([
+        fetchAirtableTable(BASE_ID, TABLE_NAME, headers),
+        fetchAirtableTable(BASE_ID, 'NavodCisteni', headers).catch(() => []),
+        fetchAirtableTable(BASE_ID, 'Nastaveni', headers).catch(() => []),
+      ]);
 
-      do {
-        const url = offset ? `${baseUrl}?offset=${offset}` : baseUrl;
-        const response = await fetch(url, { headers });
-        if (!response.ok) throw new Error(`Airtable chyba: ${response.status}`);
-        const data = await response.json();
-        allRecords = allRecords.concat(data.records || []);
-        offset = data.offset;
-      } while (offset);
-
-      const stones = allRecords
+      const stones = mistaRecords
         .filter((rec) => rec.fields.Lat && rec.fields.Lng)
         .map((rec) => {
           const f = rec.fields;
@@ -82,9 +91,33 @@ export default async function handler(req, res) {
           };
         });
 
-      // Uloží data do paměti Vercelu na 30 minut (šetří API limit Airtable)
+      // Fotky ke krokům čištění (1 až 6) z tabulky NavodCisteni
+      const cleaningPhotos = {};
+      navodRecords.forEach((rec, idx) => {
+        const f = rec.fields;
+        const photo = extractPhotoUrl(f);
+        if (!photo) return;
+        const rawStep = String(getField(f, 'Krok', 'Name', 'Cislo', 'Číslo') || '').trim();
+        const numMatch = rawStep.match(/\d+/);
+        const stepNum = numMatch ? Number(numMatch[0]) : idx + 1;
+        if (stepNum >= 1 && stepNum <= 6) {
+          cleaningPhotos[stepNum] = photo;
+        }
+      });
+
+      // Úvodní obrázek z tabulky Nastaveni
+      let introPhoto = '';
+      for (const rec of nastaveniRecords) {
+        const f = rec.fields;
+        const label = String(getField(f, 'Name', 'Prvek', 'Nazev', 'Název') || '').toLowerCase();
+        const photo = extractPhotoUrl(f);
+        if (photo && (!introPhoto || label.includes('uvod') || label.includes('úvod'))) {
+          introPhoto = photo;
+        }
+      }
+
       res.setHeader('Cache-Control', 's-maxage=1800, stale-while-revalidate=60');
-      return res.status(200).json(stones);
+      return res.status(200).json({ stones, cleaningPhotos, introPhoto });
     } catch (err) {
       return res.status(500).json({ error: err.message });
     }
@@ -98,6 +131,7 @@ export default async function handler(req, res) {
         return res.status(400).json({ error: 'Chybí ID nebo datum.' });
       }
 
+      const baseUrl = `https://api.airtable.com/v0/${BASE_ID}/${encodeURIComponent(TABLE_NAME)}`;
       const response = await fetch(`${baseUrl}/${id}`, {
         method: 'PATCH',
         headers,
