@@ -9,6 +9,16 @@ let mapMode = 'default'; // 'default' | 'cleaning' | 'adoption'
 const ADOPTION_FORM_BASE = 'https://docs.google.com/forms/d/e/1FAIpQLScLT2iLtJb0NHlcF292ncmFU6wpdhkX5KmfTBtTD81yV9fMKQ/viewform';
 const ADOPTION_FORM_NAME_ENTRY = 'entry.600589575';
 
+const THIN_SHARE_ICON_HTML = `
+  <svg class="thin-share-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="18" cy="5" r="2.5"></circle>
+    <circle cx="6" cy="12" r="2.5"></circle>
+    <circle cx="18" cy="19" r="2.5"></circle>
+    <line x1="8.2" y1="10.8" x2="15.8" y2="6.2"></line>
+    <line x1="8.2" y1="13.2" x2="15.8" y2="17.8"></line>
+  </svg>
+`;
+
 const isMobileView = () => window.innerWidth <= 768;
 
 const normalize = str => str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -627,7 +637,7 @@ function openMobileCard(stone, pushUrl = true) {
   }
 
   if (DOM.cardShareBtn) {
-    DOM.cardShareBtn.innerHTML = '<i class="fas fa-share-alt"></i>';
+    DOM.cardShareBtn.innerHTML = THIN_SHARE_ICON_HTML;
     DOM.cardShareBtn.classList.remove('copied');
   }
 
@@ -642,7 +652,7 @@ function openMobileCard(stone, pushUrl = true) {
   }
 
   DOM.cleaned.textContent = getCleaningText(stone.lastCleaned);
-  DOM.dateInput.value = stone.lastCleaned || "";
+  DOM.dateInput.value = todayIso;
   DOM.feedback.classList.add('hidden');
   DOM.backdrop.classList.add('active');
 
@@ -715,7 +725,7 @@ function openDesktopPage(stone, pushUrl = true) {
     }
   }
 
-  DOM.pageDateInput.value = stone.lastCleaned || "";
+  DOM.pageDateInput.value = todayIso;
   DOM.pageFeedback.classList.add('hidden');
 
   showPage('page-detail', false);
@@ -828,7 +838,7 @@ if (DOM.cardShareBtn) {
   DOM.cardShareBtn.addEventListener('click', () =>
     copyCurrentStoneLink(
       DOM.cardShareBtn,
-      '<i class="fas fa-share-alt"></i>',
+      THIN_SHARE_ICON_HTML,
       '<i class="fas fa-check"></i>'
     )
   );
