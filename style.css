@@ -1865,3 +1865,7 @@ html {
     padding: 20px;
   }
 }
+
+.name-second-line {
+  display: block;
+}

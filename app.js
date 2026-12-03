@@ -52,6 +52,36 @@ function compareBySurname(a, b) {
 
 // Přehodí jméno do tvaru "Příjmení Jméno" (závorky "(roz. ...)" i "ml./st." nechá na konci)
 function formatNameSurnameFirst(fullName) {
+  function setFormattedName(el, fullName) {
+  if (!el) return;
+  const text = (fullName || '').trim();
+  el.textContent = '';
+
+  let firstLine = text;
+  let secondLine = '';
+
+  // 1. Pokud obsahuje "(roz. ...)" nebo "roz. ...", dá to celé na nový řádek
+  const rozMatch = text.match(/^(.+?)\s+(\(?roz\..*)$/i);
+  if (rozMatch) {
+    firstLine = rozMatch[1].trim();
+    secondLine = rozMatch[2].trim();
+  } else {
+    // 2. Pokud má 3 a více slov, dá 3. a další slova na nový řádek
+    const words = text.split(/\s+/).filter(Boolean);
+    if (words.length >= 3) {
+      firstLine = words.slice(0, 2).join(' ');
+      secondLine = words.slice(2).join(' ');
+    }
+  }
+
+  el.appendChild(document.createTextNode(firstLine));
+  if (secondLine) {
+    const sub = document.createElement('span');
+    sub.className = 'name-second-line';
+    sub.textContent = secondLine;
+    el.appendChild(sub);
+  }
+}
   if (!fullName) return '';
   let main = fullName.trim();
   let suffix = '';
@@ -418,7 +448,7 @@ function openMapPopup(stone) {
   }
 
   const title = document.createElement('h3');
-  title.textContent = stone.name;
+  setFormattedName(title, stone.name);
   wrap.appendChild(title);
 
   if (stone.address) {
@@ -684,7 +714,7 @@ function openMobileCard(stone, pushUrl = true) {
     if (DOM.imageContainer) DOM.imageContainer.classList.add('no-photo');
   }
 
-  DOM.name.textContent = stone.name;
+  DsetFormattedName(DOM.name, stone.name);
   DOM.address.textContent = stone.address;
   DOM.mapyBtn.href = `https://mapy.com/zakladni?q=${stone.lat}N,${stone.lng}E`;
   DOM.bio.textContent = stone.bio || "Zde budou informace o osobě...";
