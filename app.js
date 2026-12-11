@@ -8,6 +8,11 @@ let currentStone = null;
 let previousPageId = 'map-wrapper';
 let mapMode = 'default'; // 'default' | 'cleaning' | 'adoption'
 
+const mapFilters = {
+  address: '',
+  years: new Set()
+};
+
 const ADOPTION_FORM_BASE = 'https://docs.google.com/forms/d/e/1FAIpQLScLT2iLtJb0NHlcF292ncmFU6wpdhkX5KmfTBtTD81yV9fMKQ/viewform';
 const ADOPTION_FORM_NAME_ENTRY = 'entry.600589575';
 
@@ -206,12 +211,15 @@ const DOM = {
   pageDateInput: document.getElementById('page-cleaning-date'),
   pageFeedback: document.getElementById('page-cleaning-feedback'),
 
-  // Ovládání stavu na mapě
+  // Ovládání filtru na mapě
   stavDropdown: document.getElementById('stav-dropdown'),
   btnStav: document.getElementById('btn-stav'),
   btnStavLabel: document.getElementById('btn-stav-label'),
   stavMenu: document.getElementById('stav-menu'),
   stavOptions: document.querySelectorAll('.stav-option'),
+  mapFilterAddress: document.getElementById('map-filter-address'),
+  mapFilterYears: document.getElementById('map-filter-years'),
+  btnMapFilterReset: document.getElementById('btn-map-filter-reset'),
 
   // Ostatní ovládací prvky
   mapContainer: document.getElementById('map'),
@@ -324,6 +332,7 @@ async function loadSavedData() {
     }
   }
   applyDynamicPhotos();
+  populateMapFilterControls();
   renderMarkers();
   populateAddressFilter();
   renderList();
@@ -424,7 +433,7 @@ const CustomToolbar = L.Control.extend({
 map.addControl(new CustomToolbar());
 
 // ==========================================
-// 5. VYKRESLOVÁNÍ BODŮ NA MAPĚ A REŽIM STAVU
+// 5. VYKRESLOVÁNÍ BODŮ NA MAPĚ A FILTR MAPY
 // ==========================================
 function openMapPopup(stone) {
   const wrap = document.createElement('div');
@@ -522,6 +531,76 @@ function handleMarkerClick(stone) {
   }
 }
 
+function getFilteredMapStones() {
+  return appStones.filter(stone => {
+    if (mapFilters.address && stone.address !== mapFilters.address) return false;
+    if (mapFilters.years.size > 0) {
+      const yr = String(stone.year || '').trim();
+      if (!yr || !mapFilters.years.has(yr)) return false;
+    }
+    return true;
+  });
+}
+
+function updateMapFilterButtonState() {
+  if (!DOM.btnStav) return;
+  const isActive =
+    mapMode !== 'default' ||
+    Boolean(mapFilters.address) ||
+    mapFilters.years.size > 0;
+  DOM.btnStav.classList.toggle('active', isActive);
+}
+
+function populateMapFilterControls() {
+  if (DOM.mapFilterAddress) {
+    const addresses = [...new Set(appStones.map(s => s.address).filter(Boolean))].sort((a, b) =>
+      a.localeCompare(b, 'cs')
+    );
+    DOM.mapFilterAddress.innerHTML = '<option value="">Všechny adresy</option>';
+    addresses.forEach(addr => {
+      const opt = document.createElement('option');
+      opt.value = addr;
+      opt.textContent = addr;
+      DOM.mapFilterAddress.appendChild(opt);
+    });
+    DOM.mapFilterAddress.value = mapFilters.address;
+  }
+
+  if (DOM.mapFilterYears) {
+    const years = [...new Set(appStones.map(s => String(s.year || '').trim()).filter(Boolean))].sort((a, b) =>
+      a.localeCompare(b, 'cs', { numeric: true })
+    );
+
+    DOM.mapFilterYears.innerHTML = '';
+
+    if (years.length === 0) {
+      DOM.mapFilterYears.innerHTML = '<span class="map-years-empty">V databázi zatím nejsou vyplněné roky.</span>';
+      return;
+    }
+
+    years.forEach(yr => {
+      const label = document.createElement('label');
+      label.className = 'map-year-chip';
+
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.value = yr;
+      cb.checked = mapFilters.years.has(yr);
+      cb.addEventListener('change', () => {
+        if (cb.checked) mapFilters.years.add(yr);
+        else mapFilters.years.delete(yr);
+        updateMapFilterButtonState();
+        map.closePopup();
+        renderMarkers();
+      });
+
+      label.appendChild(cb);
+      label.appendChild(document.createTextNode(yr));
+      DOM.mapFilterYears.appendChild(label);
+    });
+  }
+}
+
 function renderMarkers() {
   if (map.hasLayer(markersGroup)) map.removeLayer(markersGroup);
   if (map.hasLayer(statusGroup)) map.removeLayer(statusGroup);
@@ -529,11 +608,13 @@ function renderMarkers() {
   markersGroup.clearLayers();
   statusGroup.clearLayers();
 
+  const visibleStones = getFilteredMapStones();
+
   if (mapMode === 'cleaning' || mapMode === 'adoption') {
     map.addLayer(statusGroup);
     const groupsByCoords = {};
 
-    appStones.forEach(stone => {
+    visibleStones.forEach(stone => {
       const key = `${stone.lat},${stone.lng}`;
       if (!groupsByCoords[key]) groupsByCoords[key] = [];
       groupsByCoords[key].push(stone);
@@ -601,7 +682,7 @@ function renderMarkers() {
   } else {
     map.addLayer(markersGroup);
 
-    appStones.forEach(stone => {
+    visibleStones.forEach(stone => {
       const icon = L.divIcon({
         className: '', html: `<div class="stone-icon-default"></div>`, iconSize: [14, 14], iconAnchor: [7, 7]
       });
@@ -622,22 +703,25 @@ function closeStavMenu() {
 function setMapMode(mode) {
   mapMode = mode;
 
-  const labels = {
-    default: 'stav',
-    cleaning: 'čištění',
-    adoption: 'adopce'
-  };
-
-  if (DOM.btnStavLabel) DOM.btnStavLabel.textContent = labels[mode] || 'stav';
-  if (DOM.btnStav) DOM.btnStav.classList.toggle('active', mode !== 'default');
-
   DOM.stavOptions.forEach(opt => {
     opt.classList.toggle('active', opt.dataset.mode === mode);
   });
 
-  closeStavMenu();
+  updateMapFilterButtonState();
   map.closePopup();
   renderMarkers();
+}
+
+function resetMapFilters() {
+  mapFilters.address = '';
+  mapFilters.years.clear();
+  if (DOM.mapFilterAddress) DOM.mapFilterAddress.value = '';
+  if (DOM.mapFilterYears) {
+    DOM.mapFilterYears.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+      cb.checked = false;
+    });
+  }
+  setMapMode('default');
 }
 
 if (DOM.btnStav && DOM.stavMenu) {
@@ -648,12 +732,30 @@ if (DOM.btnStav && DOM.stavMenu) {
     DOM.btnStav.setAttribute('aria-expanded', String(!isHidden));
   });
 
+  DOM.stavMenu.addEventListener('click', (e) => {
+    e.stopPropagation();
+  });
+
   DOM.stavOptions.forEach(opt => {
-    opt.addEventListener('click', (e) => {
-      e.stopPropagation();
+    opt.addEventListener('click', () => {
       setMapMode(opt.dataset.mode);
     });
   });
+
+  if (DOM.mapFilterAddress) {
+    DOM.mapFilterAddress.addEventListener('change', () => {
+      mapFilters.address = DOM.mapFilterAddress.value;
+      updateMapFilterButtonState();
+      map.closePopup();
+      renderMarkers();
+    });
+  }
+
+  if (DOM.btnMapFilterReset) {
+    DOM.btnMapFilterReset.addEventListener('click', () => {
+      resetMapFilters();
+    });
+  }
 
   document.addEventListener('click', (e) => {
     if (DOM.stavDropdown && !DOM.stavDropdown.contains(e.target)) {
@@ -994,6 +1096,20 @@ DOM.searchInput.addEventListener('input', (e) => {
         DOM.searchBox.classList.remove('active');
         DOM.btnSearchToggle.classList.remove('active');
         DOM.searchSuggestions.classList.add('hidden');
+
+        // Pokud je kámen skrytý filtrem na mapě, filtr uvolníme, aby se kámen zobrazil
+        if (mapFilters.address || mapFilters.years.size > 0) {
+          mapFilters.address = '';
+          mapFilters.years.clear();
+          if (DOM.mapFilterAddress) DOM.mapFilterAddress.value = '';
+          if (DOM.mapFilterYears) {
+            DOM.mapFilterYears.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+              cb.checked = false;
+            });
+          }
+          updateMapFilterButtonState();
+          renderMarkers();
+        }
 
         map.once('moveend', () => {
           handleMarkerClick(stone);

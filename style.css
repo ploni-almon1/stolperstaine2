@@ -1869,3 +1869,104 @@ html {
 .name-second-line {
   display: block;
 }
+
+/* Panel filtru na mapě */
+.map-filter-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 265px;
+  max-height: calc(100vh - 130px);
+  overflow-y: auto;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+  padding: 14px;
+  z-index: 1200;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.map-filter-panel.hidden {
+  display: none;
+}
+
+.map-filter-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #efefef;
+  font-weight: 700;
+  font-size: 14px;
+  color: #111;
+}
+
+.map-filter-section {
+  margin-bottom: 12px;
+}
+
+.map-filter-section:last-child {
+  margin-bottom: 0;
+}
+
+.map-filter-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #666;
+  margin-bottom: 6px;
+}
+
+.map-mode-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.map-filter-select {
+  padding: 8px 10px;
+  font-size: 13px;
+}
+
+.map-years-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.map-year-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid #dcdcdc;
+  background: #f8f8f8;
+  font-size: 13px;
+  font-weight: 500;
+  color: #222;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.map-year-chip:has(input:checked) {
+  background: #f4d000;
+  border-color: #d9b800;
+  color: #111;
+  font-weight: 600;
+}
+
+.map-year-chip input {
+  accent-color: #111;
+  margin: 0;
+  cursor: pointer;
+}
+
+.map-years-empty {
+  font-size: 12px;
+  color: #888;
+}

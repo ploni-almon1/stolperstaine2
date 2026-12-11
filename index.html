@@ -124,20 +124,42 @@
 
       <div class="stav-dropdown" id="stav-dropdown">
         <button type="button" id="btn-stav" class="pill-btn" aria-haspopup="true" aria-expanded="false">
-          <span id="btn-stav-label">stav</span>
-          <i class="fas fa-chevron-down stav-caret"></i>
+          <i class="fas fa-sliders-h"></i>
+          <span id="btn-stav-label">filtr</span>
         </button>
 
-        <div id="stav-menu" class="stav-menu hidden" role="menu">
-          <button type="button" class="stav-option active" data-mode="default" role="menuitem">
-            <span class="stav-dot default"></span> Výchozí
-          </button>
-          <button type="button" class="stav-option" data-mode="cleaning" role="menuitem">
-            <span class="stav-dot cleaning"></span> Čištění
-          </button>
-          <button type="button" class="stav-option" data-mode="adoption" role="menuitem">
-            <span class="stav-dot adoption"></span> Adopce
-          </button>
+        <div id="stav-menu" class="map-filter-panel hidden" role="dialog" aria-label="Filtr mapy">
+          <div class="map-filter-header">
+            <span>Filtr mapy</span>
+            <button type="button" id="btn-map-filter-reset" class="filter-reset-btn">reset</button>
+          </div>
+
+          <div class="map-filter-section">
+            <span class="map-filter-label">Stav</span>
+            <div class="map-mode-group">
+              <button type="button" class="stav-option active" data-mode="default">
+                <span class="stav-dot default"></span> Výchozí
+              </button>
+              <button type="button" class="stav-option" data-mode="cleaning">
+                <span class="stav-dot cleaning"></span> Čištění
+              </button>
+              <button type="button" class="stav-option" data-mode="adoption">
+                <span class="stav-dot adoption"></span> Adopce
+              </button>
+            </div>
+          </div>
+
+          <div class="map-filter-section">
+            <label for="map-filter-address" class="map-filter-label">Adresa</label>
+            <select id="map-filter-address" class="filter-control map-filter-select">
+              <option value="">Všechny adresy</option>
+            </select>
+          </div>
+
+          <div class="map-filter-section">
+            <span class="map-filter-label">Rok položení</span>
+            <div id="map-filter-years" class="map-years-list"></div>
+          </div>
         </div>
       </div>
     </div>
