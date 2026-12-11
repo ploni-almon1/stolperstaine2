@@ -1060,14 +1060,16 @@ const LIST_DOM = {
   nameSuggestions: document.getElementById('filter-name-suggestions'),
   selectAddress: document.getElementById('filter-address'),
   selectStatus: document.getElementById('filter-status'),
-  selectAdoption: document.getElementById('filter-adoption')
+  selectAdoption: document.getElementById('filter-adoption'),
+  selectYear: document.getElementById('filter-year')
 };
 
 const activeFilters = {
   name: '',
   address: '',
   status: '',
-  adoption: ''
+  adoption: '',
+  year: ''
 };
 
 function hideFilterSuggestions() {
@@ -1092,6 +1094,22 @@ function populateAddressFilter() {
     LIST_DOM.selectAddress.appendChild(opt);
   });
   LIST_DOM.selectAddress.value = currentVal;
+
+  if (LIST_DOM.selectYear) {
+    const currentYear = LIST_DOM.selectYear.value;
+    const years = [...new Set(appStones.map(s => String(s.year || '').trim()).filter(Boolean))].sort((a, b) =>
+      a.localeCompare(b, 'cs', { numeric: true })
+    );
+
+    LIST_DOM.selectYear.innerHTML = '<option value="">Všechny roky</option>';
+    years.forEach(yr => {
+      const opt = document.createElement('option');
+      opt.value = yr;
+      opt.textContent = yr;
+      LIST_DOM.selectYear.appendChild(opt);
+    });
+    LIST_DOM.selectYear.value = currentYear;
+  }
 }
 
 function renderList() {
@@ -1105,6 +1123,7 @@ function renderList() {
       if (activeFilters.status && getCleaningStatus(stone.lastCleaned) !== activeFilters.status) return false;
       if (activeFilters.adoption === 'free' && stone.adopted) return false;
       if (activeFilters.adoption === 'adopted' && !stone.adopted) return false;
+      if (activeFilters.year && String(stone.year || '').trim() !== activeFilters.year) return false;
       return true;
     })
     .sort(compareBySurname);
@@ -1115,7 +1134,8 @@ function renderList() {
     activeFilters.name ||
     activeFilters.address ||
     activeFilters.status ||
-    activeFilters.adoption
+    activeFilters.adoption ||
+    activeFilters.year
   );
   LIST_DOM.btnOpen.classList.toggle('has-filter', hasFilter);
 
@@ -1175,6 +1195,7 @@ if (LIST_DOM.btnOpen) {
     LIST_DOM.selectAddress.value = activeFilters.address;
     LIST_DOM.selectStatus.value = activeFilters.status;
     if (LIST_DOM.selectAdoption) LIST_DOM.selectAdoption.value = activeFilters.adoption;
+    if (LIST_DOM.selectYear) LIST_DOM.selectYear.value = activeFilters.year;
     hideFilterSuggestions();
     LIST_DOM.backdrop.classList.add('active');
   });
@@ -1225,6 +1246,7 @@ if (LIST_DOM.btnOpen) {
     activeFilters.address = LIST_DOM.selectAddress.value;
     activeFilters.status = LIST_DOM.selectStatus.value;
     activeFilters.adoption = LIST_DOM.selectAdoption ? LIST_DOM.selectAdoption.value : '';
+    activeFilters.year = LIST_DOM.selectYear ? LIST_DOM.selectYear.value : '';
     hideFilterSuggestions();
     LIST_DOM.backdrop.classList.remove('active');
     renderList();
@@ -1235,10 +1257,12 @@ if (LIST_DOM.btnOpen) {
     LIST_DOM.selectAddress.value = '';
     LIST_DOM.selectStatus.value = '';
     if (LIST_DOM.selectAdoption) LIST_DOM.selectAdoption.value = '';
+    if (LIST_DOM.selectYear) LIST_DOM.selectYear.value = '';
     activeFilters.name = '';
     activeFilters.address = '';
     activeFilters.status = '';
     activeFilters.adoption = '';
+    activeFilters.year = '';
     hideFilterSuggestions();
     renderList();
   });

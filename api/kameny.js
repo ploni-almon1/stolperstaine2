@@ -88,6 +88,7 @@ export default async function handler(req, res) {
             link: String(getField(f, 'odkaz', 'Odkaz', 'Holocaust', 'Link') || '').trim(),
             lastCleaned: getField(f, 'PosledniCisteni') || '',
             adopted: Boolean(getField(f, 'Adoptovano', 'Adoptováno')),
+            year: String(getField(f, 'RokPolozeni', 'Rok položení', 'Rok') || '').trim(),
           };
         });
 
