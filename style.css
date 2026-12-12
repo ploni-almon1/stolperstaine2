@@ -438,7 +438,7 @@ html {
 }
 
 .map-filter-section {
-  margin-top: 10px;
+  margin-top: 12px;
 }
 
 .map-filter-label {
@@ -865,7 +865,7 @@ html {
 }
 
 .modal-content {
-  padding: 22px 24px 25px;
+  padding: 24px 24px 25px;
   overflow-y: auto;
   flex: 1;
 }
@@ -873,15 +873,15 @@ html {
 .modal-title-row {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
-  margin-bottom: 5px;
+  margin-bottom: 6px;
 }
 
 #detail-name {
   font-family: 'Ubuntu', sans-serif;
-  font-size: 25px;
-  line-height: 1.2;
+  font-size: 22px;
+  line-height: 1.25;
   margin: 0;
   color: #111111;
 }
@@ -891,7 +891,6 @@ html {
   border: none;
   box-shadow: none;
   padding: 4px;
-  margin-top: 2px;
   color: #444444;
   display: inline-flex;
   align-items: center;
@@ -1103,6 +1102,7 @@ html {
 .stone-list-info h4 {
   margin: 0 0 4px 0;
   font-size: 16px;
+  line-height: 1.35;
   color: #111111;
 }
 
@@ -1259,12 +1259,12 @@ html {
 
 .filter-control {
   width: 100%;
-  padding: 12px 14px;
+  padding: 11px 14px;
   border: 1.5px solid transparent;
-  border-radius: 14px;
+  border-radius: 13px;
   background: #e9ecf1;
   font-family: inherit;
-  font-size: 15px;
+  font-size: 14px;
   color: #111111;
   accent-color: var(--hlavni-barva);
   transition: background-color 0.15s ease, border-color 0.15s ease;
@@ -1273,6 +1273,20 @@ html {
 .filter-control:focus {
   background: #ffffff;
   border-color: #111111;
+}
+
+/* Odstup a jemnější velikost u dvojice polí pro hledání a výběr adresy */
+.address-filter-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.address-filter-box .filter-control,
+.address-filter-box .custom-filter-trigger {
+  padding: 9px 13px;
+  font-size: 13.5px;
+  border-radius: 12px;
 }
 
 /* Zaoblené rozbalovací seznamy ve stylu webu */
@@ -1287,12 +1301,12 @@ html {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 22px 12px 14px;
+  padding: 11px 20px 11px 14px;
   border: 1.5px solid transparent;
-  border-radius: 14px;
+  border-radius: 13px;
   background: #e9ecf1;
   font-family: inherit;
-  font-size: 15px;
+  font-size: 14px;
   color: #111111;
   text-align: left;
   cursor: pointer;
@@ -1315,7 +1329,7 @@ html {
   flex-shrink: 0;
   font-size: 12px;
   color: #222222;
-  margin-right: 6px;
+  margin-right: 4px;
   transition: transform 0.18s ease;
 }
 
@@ -2115,6 +2129,10 @@ html {
 
   .content-container h2 {
     font-size: 26px;
+  }
+
+  #detail-name {
+    font-size: 20px;
   }
 
   .filter-trigger-btn {

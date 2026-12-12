@@ -174,19 +174,21 @@
 
           <div class="map-filter-section">
             <label for="map-filter-address-search" class="map-filter-label">Adresa</label>
-            <div class="filter-group" style="margin-bottom: 0;">
-              <input
-                type="text"
-                id="map-filter-address-search"
-                class="filter-control"
-                placeholder="Hledat adresu..."
-                autocomplete="off"
-              >
-              <ul id="map-filter-address-suggestions" class="filter-suggestions hidden"></ul>
+            <div class="address-filter-box">
+              <div class="filter-group" style="margin-bottom: 0;">
+                <input
+                  type="text"
+                  id="map-filter-address-search"
+                  class="filter-control"
+                  placeholder="Hledat adresu..."
+                  autocomplete="off"
+                >
+                <ul id="map-filter-address-suggestions" class="filter-suggestions hidden"></ul>
+              </div>
+              <select id="map-filter-address" class="filter-control map-filter-select">
+                <option value="">Všechny adresy</option>
+              </select>
             </div>
-            <select id="map-filter-address" class="filter-control map-filter-select" style="margin-top: 6px;">
-              <option value="">Všechny adresy</option>
-            </select>
           </div>
 
           <div class="map-filter-section">
@@ -619,17 +621,19 @@
 
       <div class="filter-group">
         <label for="filter-address-search">Adresa</label>
-        <input
-          type="text"
-          id="filter-address-search"
-          class="filter-control"
-          placeholder="Hledat adresu..."
-          autocomplete="off"
-        >
-        <ul id="filter-address-suggestions" class="filter-suggestions hidden"></ul>
-        <select id="filter-address" class="filter-control" style="margin-top: 6px;">
-          <option value="">Všechny adresy</option>
-        </select>
+        <div class="address-filter-box">
+          <input
+            type="text"
+            id="filter-address-search"
+            class="filter-control"
+            placeholder="Hledat adresu..."
+            autocomplete="off"
+          >
+          <ul id="filter-address-suggestions" class="filter-suggestions hidden"></ul>
+          <select id="filter-address" class="filter-control">
+            <option value="">Všechny adresy</option>
+          </select>
+        </div>
       </div>
 
       <div class="filter-group">

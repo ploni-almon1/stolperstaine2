@@ -97,34 +97,24 @@ function formatNameSurnameFirst(fullName) {
   return `${surname} ${givenNames}${suffix}`;
 }
 
-// Zalomí "(roz. ...)" nebo 3. a další slovo jména na nový řádek
+// Pokud je v textu "(roz. ...)", dá celý výraz "(roz. ...)" na druhý řádek pohromadě,
+// aby nedocházelo k roztržení na tři řádky.
 function setFormattedName(el, fullName) {
   if (!el) return;
   const text = (fullName || '').trim();
   el.textContent = '';
 
-  let firstLine = text;
-  let secondLine = '';
-
-  const rozMatch = text.match(/^(.+?)\s+(\(?roz\..*)$/i);
+  const rozMatch = text.match(/^(.+?)\s+(\(?roz\.[^)]*\)?)$/i);
   if (rozMatch) {
-    firstLine = rozMatch[1].trim();
-    secondLine = rozMatch[2].trim();
-  } else {
-    const words = text.split(/\s+/).filter(Boolean);
-    if (words.length >= 3) {
-      firstLine = words.slice(0, 2).join(' ');
-      secondLine = words.slice(2).join(' ');
-    }
-  }
-
-  el.appendChild(document.createTextNode(firstLine));
-  if (secondLine) {
+    el.appendChild(document.createTextNode(rozMatch[1].trim()));
     const sub = document.createElement('span');
     sub.className = 'name-second-line';
-    sub.textContent = secondLine;
+    sub.textContent = rozMatch[2].trim().replace(/\s+/g, '\u00A0');
     el.appendChild(sub);
+    return;
   }
+
+  el.textContent = text;
 }
 
 // Hledání funguje podle křestního jména, příjmení i rodného jména v libovolném pořadí
@@ -1563,7 +1553,7 @@ function renderList() {
     info.className = 'stone-list-info';
 
     const h4 = document.createElement('h4');
-    h4.textContent = formatNameSurnameFirst(stone.name);
+    setFormattedName(h4, formatNameSurnameFirst(stone.name));
     info.appendChild(h4);
 
     const p = document.createElement('p');
