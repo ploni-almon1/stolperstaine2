@@ -14,7 +14,20 @@ function getField(fields, ...candidates) {
 }
 
 function extractPhotoUrl(f) {
-  const raw = getField(f, 'Fotka', 'Foto', 'Fotografie', 'Obrazek', 'Obrázek', 'Image', 'Photo', 'Fotky');
+  const raw = getField(
+    f,
+    'Fotka',
+    'Foto',
+    'Fotografie',
+    'Obrazek',
+    'Obrázek',
+    'Image',
+    'Photo',
+    'Fotky',
+    'OdkazFotky',
+    'Odkaz na fotku',
+    'PhotoUrl'
+  );
   if (Array.isArray(raw) && raw[0]) {
     const url = raw[0].url || (raw[0].thumbnails && raw[0].thumbnails.large ? raw[0].thumbnails.large.url : '');
     if (url) return url;
@@ -100,6 +113,9 @@ export default async function handler(req, res) {
         .filter((rec) => rec.fields.Lat && rec.fields.Lng)
         .map((rec) => {
           const f = rec.fields;
+          const odkazFotky = String(
+            getField(f, 'OdkazFotky', 'Odkaz na fotku', 'PhotoUrl', 'photoUrl') || ''
+          ).trim();
           return {
             id: rec.id,
             name: getField(f, 'Jmeno', 'Jméno') || 'Bez jména',
@@ -108,6 +124,7 @@ export default async function handler(req, res) {
             lng: Number(f.Lng),
             bio: getField(f, 'Popis') || '',
             photo: extractPhotoUrl(f),
+            odkazFotky,
             link: String(getField(f, 'odkaz', 'Odkaz', 'Holocaust', 'Link') || '').trim(),
             lastCleaned: getField(f, 'PosledniCisteni') || '',
             adopted: Boolean(getField(f, 'Adoptovano', 'Adoptováno')),
