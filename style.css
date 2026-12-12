@@ -2197,3 +2197,67 @@ html {
   content: none !important;
   display: none !important;
 }
+
+/* Oddělení záhlaví "Filtr" a tlačítka Reset vpravo nahoře (PC i mobil) */
+.map-filter-header,
+.map-filter-panel .filter-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1.5px solid #e6e8ec;
+}
+
+.map-filter-header h3,
+.map-filter-header h4,
+.map-filter-header .filter-title,
+.map-filter-panel .filter-header h3,
+.map-filter-panel .filter-header h4,
+.map-filter-panel .filter-header .filter-title {
+  margin: 0;
+  font-family: 'Ubuntu', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  color: #111111;
+  letter-spacing: 0.2px;
+}
+
+.map-filter-header button:last-child,
+.map-filter-header .btn-reset,
+.map-filter-header .filter-reset,
+.map-filter-panel .filter-header button:last-child,
+.map-filter-panel .filter-header .btn-reset,
+.map-filter-panel .filter-header .filter-reset {
+  margin-left: auto;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid #d5d9e0;
+  background: #f6f7f9;
+  color: #222222;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.map-filter-header button:last-child:hover,
+.map-filter-panel .filter-header button:last-child:hover {
+  background: var(--hlavni-barva-svetla, #fef7d6);
+  border-color: #111111;
+  color: #111111;
+}
+
+/* Podnadpisy sekcí uvnitř panelu filtru (např. Stav, Adresa, Rok), aby nesplývaly s "Filtr" */
+.map-filter-panel label,
+.map-filter-panel .filter-section-title,
+.map-filter-panel .stav-label {
+  display: block;
+  margin-top: 8px;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #666666;
+}
