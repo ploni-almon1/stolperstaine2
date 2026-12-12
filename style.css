@@ -8,9 +8,22 @@
   --hlavni-okraj: #000000;
   --nav-height: 58px;
   --page-max-width: 1080px;
+
+  /* Jediné místo pro změnu barev čištění a adopce na celém webu */
+  --barva-cisteno-ok: #66A182;
+  --barva-cisteno-ok-okraj: #46755c;
+  --barva-cisteno-stredni: #EFCA08;
+  --barva-cisteno-stredni-okraj: #b59700;
+  --barva-cisteno-nutne: #C33C54;
+  --barva-cisteno-nutne-okraj: #8c2538;
+  --barva-adoptovano: #b8bec8;
+  --barva-adoptovano-okraj: #6f7682;
 }
 
-* {
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
   -webkit-tap-highlight-color: transparent !important;
 }
 
@@ -33,8 +46,26 @@ html {
   background-color: #ffffff;
 }
 
+::selection {
+  background: var(--hlavni-barva, #EFCA08);
+  color: #111111;
+}
+
+::-moz-selection {
+  background: var(--hlavni-barva, #EFCA08);
+  color: #111111;
+}
+
 .hidden {
   display: none !important;
+}
+
+.feature-disabled {
+  display: none !important;
+}
+
+.name-second-line {
+  display: block;
 }
 
 /* ==========================================
@@ -64,7 +95,6 @@ html {
   background-color: #ffffff;
   overflow-y: auto;
   overflow-x: hidden;
-  box-sizing: border-box;
 }
 
 .content-container {
@@ -76,16 +106,22 @@ html {
   line-height: 1.65;
   color: #333333;
   text-align: left;
-  box-sizing: border-box;
   word-break: break-word;
 }
 
-/* Jednotná velikost hlavního nadpisu na celém webu */
+.content-container h1,
+.content-container h2,
+.content-container h3,
+#page-uvod h1,
+#page-uvod h2,
+#page-uvod h3 {
+  color: #111111;
+}
+
 .content-container h2 {
   font-family: 'Ubuntu', sans-serif;
   font-size: 34px;
   font-weight: 700;
-  color: #0b1a30;
   margin-top: 0;
   margin-bottom: 20px;
   line-height: 1.2;
@@ -93,6 +129,14 @@ html {
 
 .content-container p {
   margin-bottom: 20px;
+}
+
+#page-uvod h2,
+#page-uvod h3,
+.content-container h2 + h3,
+.content-container p + h2,
+.content-container p + h3 {
+  margin-top: 28px;
 }
 
 .content-container a:not(.detail-action-btn):not(.adopce-btn-primary):not(.adopce-btn-secondary):not(.cisteni-map-btn):not(.stone-adopt-link) {
@@ -107,7 +151,6 @@ html {
   background-color: var(--hlavni-barva);
 }
 
-/* Úvodní obrázek z Airtable */
 .uvod-photo-wrap {
   margin: 0 0 26px 0;
   border-radius: 18px;
@@ -138,7 +181,6 @@ html {
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
   z-index: 2000;
   position: relative;
-  box-sizing: border-box;
 }
 
 .logo {
@@ -194,14 +236,11 @@ html {
   border-bottom: none;
 }
 
-.nav-links a.active {
-  color: var(--hlavni-barva);
-  font-weight: 700;
-}
-
+.nav-links a.active,
 .nav-links a:hover {
   background: none;
   color: var(--hlavni-barva);
+  font-weight: 700;
 }
 
 .mobile-only {
@@ -247,7 +286,7 @@ html {
 }
 
 /* ==========================================
-   4. MAPA, OVLÁDÁNÍ, BODY A SHLUKY
+   4. MAPA, FILTR MAPY, BODY A SHLUKY
    ========================================== */
 #map {
   width: 100%;
@@ -292,7 +331,6 @@ html {
   justify-content: center !important;
   align-items: center !important;
   text-decoration: none;
-  box-sizing: border-box !important;
 }
 
 .leaflet-bar a:hover {
@@ -320,7 +358,6 @@ html {
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
   color: #000000;
   transition: background 0.25s ease;
-  box-sizing: border-box !important;
 }
 
 .icon-btn {
@@ -347,7 +384,6 @@ html {
   background-color: var(--hlavni-barva);
 }
 
-/* Rozbalovací nabídka stavu na mapě */
 .stav-dropdown {
   position: relative;
   flex-shrink: 0;
@@ -357,20 +393,25 @@ html {
   display: none;
 }
 
-.stav-menu {
+.stav-menu,
+.map-filter-panel {
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
-  min-width: 156px;
+  width: 270px;
+  max-height: calc(100dvh - 130px);
+  overflow-y: auto;
   background: #ffffff;
   border: 1.5px solid var(--hlavni-okraj);
-  border-radius: 14px;
-  padding: 5px;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.16);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  z-index: 1100;
+  border-radius: 16px;
+  padding: 12px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+  z-index: 1200;
+}
+
+.stav-menu.hidden,
+.map-filter-panel.hidden {
+  display: none;
 }
 
 .stav-option {
@@ -413,12 +454,71 @@ html {
 }
 
 .stav-dot.cleaning {
-  background: linear-gradient(135deg, #2ecc71 50%, #e74c3c 50%);
+  background: linear-gradient(135deg, var(--barva-cisteno-ok) 50%, var(--barva-cisteno-nutne) 50%);
   border-color: #333333;
 }
 
 .stav-dot.adoption {
-  background: linear-gradient(135deg, var(--hlavni-barva) 50%, #b8bec8 50%);
+  background: linear-gradient(135deg, var(--hlavni-barva) 50%, var(--barva-adoptovano) 50%);
+}
+
+/* Položky filtru na mapě: adresy i kolečka roků */
+#map-filter-addresses,
+#map-filter-years {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 170px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.map-choice-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.map-choice-row:hover {
+  background: #f5f6f8;
+}
+
+.map-choice-row input[type="radio"],
+.map-choice-row input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.map-choice-check {
+  flex: 0 0 17px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 2px solid #999999;
+  background-color: #ffffff;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.map-choice-row input:checked + .map-choice-check {
+  background-color: var(--hlavni-barva, #EFCA08);
+  border-color: #111111;
+}
+
+.map-choice-text {
+  font-size: 13px;
+  line-height: 1.25;
+  color: #111111;
+}
+
+.map-years-empty {
+  font-size: 12px;
+  color: #777777;
+  padding: 4px 0;
 }
 
 .search-box {
@@ -439,7 +539,6 @@ html {
   font-family: 'Inter', sans-serif;
   font-size: 14px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
-  box-sizing: border-box !important;
 }
 
 .suggestions-list {
@@ -449,7 +548,7 @@ html {
   width: 200px;
   background: #ffffff;
   border: 1.5px solid var(--hlavni-okraj);
-  border-radius: 8px;
+  border-radius: 12px;
   list-style: none;
   padding: 0;
   margin: 0;
@@ -471,10 +570,9 @@ html {
 }
 
 .suggestions-list li:hover {
-  background-color: #f4f4f4;
+  background-color: var(--hlavni-barva-svetla);
 }
 
-/* Barevné tečky kamenů na mapě (čištění i adopce) */
 .stone-icon-default,
 .recently-cleaned,
 .medium,
@@ -495,26 +593,25 @@ html {
 }
 
 .adoption-taken {
-  background-color: #b8bec8;
-  border: 1.5px solid #6f7682;
+  background-color: var(--barva-adoptovano);
+  border: 1.5px solid var(--barva-adoptovano-okraj);
 }
 
 .recently-cleaned {
-  background-color: #2ecc71;
-  border: 1.5px solid #1e8449;
+  background-color: var(--barva-cisteno-ok);
+  border: 1.5px solid var(--barva-cisteno-ok-okraj);
 }
 
 .medium {
-  background-color: #f39c12;
-  border: 1.5px solid #b9770e;
+  background-color: var(--barva-cisteno-stredni);
+  border: 1.5px solid var(--barva-cisteno-stredni-okraj);
 }
 
 .needs-cleaning {
-  background-color: #e74c3c;
-  border: 1.5px solid #922b21;
+  background-color: var(--barva-cisteno-nutne);
+  border: 1.5px solid var(--barva-cisteno-nutne-okraj);
 }
 
-/* Shluky (Clusters) */
 .marker-cluster,
 .marker-cluster-small,
 .marker-cluster-medium,
@@ -544,7 +641,7 @@ html {
   line-height: 1 !important;
 }
 
-/* Náhled kamene na mapě (Popup pro počítač) */
+/* Popup na mapě (PC) */
 .custom-stone-popup .leaflet-popup-content-wrapper {
   border-radius: 16px;
   padding: 4px;
@@ -663,6 +760,7 @@ html {
   display: flex;
   justify-content: center;
   align-items: center;
+  padding: 24px 16px;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.3s ease;
@@ -677,7 +775,7 @@ html {
   background: #ffffff;
   width: 90%;
   max-width: 420px;
-  max-height: 90vh;
+  max-height: calc(100dvh - 48px);
   border-radius: 20px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
   display: flex;
@@ -752,7 +850,6 @@ html {
   color: #111111;
 }
 
-/* Čistá tenká ikonka sdílení vpravo nahoře */
 .card-share-icon-btn {
   background: transparent;
   border: none;
@@ -859,10 +956,9 @@ html {
   width: 100%;
   padding: 10px;
   margin: 10px 0;
-  box-sizing: border-box;
   font-family: 'Inter', sans-serif;
   border: 1px solid #cccccc;
-  border-radius: 6px;
+  border-radius: 10px;
 }
 
 .save-btn {
@@ -871,7 +967,7 @@ html {
   background: var(--hlavni-okraj);
   color: #ffffff;
   border: none;
-  border-radius: 6px;
+  border-radius: 10px;
   cursor: pointer;
   font-weight: 600;
   font-family: 'Ubuntu', sans-serif;
@@ -984,7 +1080,6 @@ html {
   flex-shrink: 0;
 }
 
-/* Adoptováno = světle šedé, neklikací */
 .stone-adopted-label {
   display: inline-block;
   font-size: 13px;
@@ -994,7 +1089,6 @@ html {
   user-select: none;
 }
 
-/* Volný = čistý tmavý textový odkaz bez bubliny */
 .stone-adopt-link {
   display: inline-flex;
   align-items: center;
@@ -1030,6 +1124,7 @@ html {
   color: #777777;
 }
 
+/* Modál Filtrovat (PC i mobil: odstup od okrajů, zaoblené rohy, čistý scrollbar) */
 .filter-backdrop {
   position: fixed;
   inset: 0;
@@ -1039,7 +1134,7 @@ html {
   display: none;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: 36px 20px;
   z-index: 2500;
 }
 
@@ -1050,17 +1145,44 @@ html {
 .filter-modal {
   width: 100%;
   max-width: 400px;
+  max-height: calc(100dvh - 72px);
+  overflow-y: auto;
   background: #ffffff;
-  border-radius: 24px;
-  padding: 26px 24px;
+  border-radius: 22px;
+  padding: 24px 22px;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+  scrollbar-width: thin;
+  scrollbar-color: #c8cdd6 #f4f5f7;
+}
+
+.filter-modal::-webkit-scrollbar,
+.filter-modal *::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.filter-modal::-webkit-scrollbar-track,
+.filter-modal *::-webkit-scrollbar-track {
+  background: #f4f5f7;
+  border-radius: 999px;
+}
+
+.filter-modal::-webkit-scrollbar-thumb,
+.filter-modal *::-webkit-scrollbar-thumb {
+  background: #c8cdd6;
+  border-radius: 999px;
+}
+
+.filter-modal::-webkit-scrollbar-thumb:hover,
+.filter-modal *::-webkit-scrollbar-thumb:hover {
+  background: var(--hlavni-barva, #EFCA08);
 }
 
 .filter-modal-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 22px;
+  margin-bottom: 20px;
 }
 
 .filter-modal-header h3 {
@@ -1081,14 +1203,19 @@ html {
   cursor: pointer;
 }
 
+.filter-reset-btn:hover {
+  background: #f5f6f8;
+  color: #111111;
+}
+
 .filter-group {
   position: relative;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 
 .filter-group label {
   display: block;
-  margin-bottom: 8px;
+  margin-bottom: 7px;
   font-size: 14px;
   font-weight: 500;
   color: #222222;
@@ -1096,17 +1223,138 @@ html {
 
 .filter-control {
   width: 100%;
-  box-sizing: border-box;
-  padding: 13px 14px;
-  border: none;
-  border-radius: 12px;
+  padding: 12px 14px;
+  border: 1px solid transparent;
+  border-radius: 14px;
   background: #e9ecf1;
   font-family: inherit;
   font-size: 15px;
   color: #111111;
+  accent-color: var(--hlavni-barva, #EFCA08);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-/* Našeptávač jmen ve filtru */
+.filter-control:focus {
+  background: #ffffff;
+  border-color: #111111;
+}
+
+/* Sjednocené vlastní rozbalovací seznamy ve filtru (puntíky všude, posunutá šipka) */
+.custom-filter-dropdown {
+  position: relative;
+  width: 100%;
+}
+
+.custom-filter-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px 12px 14px;
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+  background: #e9ecf1;
+  font-family: inherit;
+  font-size: 15px;
+  color: #111111;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.custom-filter-trigger:hover,
+.custom-filter-dropdown.open .custom-filter-trigger {
+  background: #ffffff;
+  border-color: #111111;
+}
+
+.custom-filter-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.custom-filter-chevron {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: #222222;
+  margin-right: 4px;
+  transition: transform 0.18s ease;
+}
+
+.custom-filter-dropdown.open .custom-filter-chevron {
+  transform: rotate(180deg);
+}
+
+.custom-filter-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  max-height: 220px;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1.5px solid #111111;
+  border-radius: 16px;
+  padding: 6px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+  z-index: 40;
+}
+
+.custom-filter-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 9px 12px;
+  border: none;
+  border-radius: 11px;
+  background: transparent;
+  color: #111111;
+  font-family: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.custom-filter-option:hover {
+  background: var(--hlavni-barva-svetla, #fef7d6);
+}
+
+.custom-filter-option.selected {
+  background: var(--hlavni-barva-svetla, #fef7d6);
+  font-weight: 600;
+}
+
+.custom-filter-indicator {
+  flex: 0 0 17px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 2px solid #8c93a0;
+  background-color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.custom-filter-option.selected .custom-filter-indicator {
+  background-color: var(--hlavni-barva, #EFCA08);
+  border-color: #111111;
+}
+
+.custom-filter-option.selected .custom-filter-indicator::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #111111;
+}
+
 .filter-suggestions {
   position: absolute;
   top: calc(100% + 6px);
@@ -1114,14 +1362,14 @@ html {
   right: 0;
   background: #ffffff;
   border: 1px solid #d5d9e0;
-  border-radius: 12px;
+  border-radius: 14px;
   list-style: none;
   margin: 0;
   padding: 4px 0;
   max-height: 190px;
   overflow-y: auto;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
-  z-index: 20;
+  z-index: 25;
 }
 
 .filter-suggestions li {
@@ -1319,7 +1567,7 @@ html {
 .desktop-cleaning-form input[type="date"] {
   padding: 8px 10px;
   border: 1px solid #d5d9e0;
-  border-radius: 8px;
+  border-radius: 10px;
   font-family: inherit;
 }
 
@@ -1590,7 +1838,6 @@ html {
   padding: 24px;
   text-align: center;
   overflow: hidden;
-  box-sizing: border-box;
 }
 
 .cisteni-visual.has-photo {
@@ -1744,7 +1991,75 @@ html {
 }
 
 /* ==========================================
-   10. RESPONZIVNÍ ÚPRAVY (TABLETY A MOBILY)
+   10. EASTER EGG PRO ZMĚNU HLAVNÍ BARVY
+   ========================================== */
+.theme-picker-easter-egg {
+  position: fixed;
+  bottom: 16px;
+  left: 16px;
+  z-index: 9999;
+  background: #ffffff;
+  color: #111111;
+  border: 2px solid #111111;
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 220px;
+}
+
+.theme-picker-easter-egg.hidden {
+  display: none;
+}
+
+.theme-picker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.theme-picker-close {
+  background: transparent;
+  border: none;
+  color: #111111;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+.theme-picker-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.theme-picker-controls input[type="color"] {
+  width: 36px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid #111111;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.theme-picker-controls input[type="text"] {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #cccccc;
+  border-radius: 8px;
+  font-family: monospace;
+  font-size: 13px;
+  color: #111111;
+}
+
+/* ==========================================
+   11. RESPONZIVNÍ ÚPRAVY (TABLETY A MOBILY)
    ========================================== */
 @media (max-width: 960px) {
   .adopce-steps-grid {
@@ -1771,7 +2086,6 @@ html {
     padding: 22px 16px 48px;
   }
 
-  /* Jednotný menší nadpis na mobilu všude */
   .content-container h2 {
     font-size: 26px;
   }
@@ -1864,329 +2178,4 @@ html {
     align-items: flex-start;
     padding: 20px;
   }
-}
-
-.name-second-line {
-  display: block;
-}
-
-/* Panel filtru na mapě */
-.map-filter-panel {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  width: 265px;
-  max-height: calc(100vh - 130px);
-  overflow-y: auto;
-  background: #ffffff;
-  border-radius: 16px;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
-  padding: 14px;
-  z-index: 1200;
-  border: 1px solid rgba(0, 0, 0, 0.06);
-}
-
-.map-filter-panel.hidden {
-  display: none;
-}
-
-.map-filter-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 10px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid #efefef;
-  font-weight: 700;
-  font-size: 14px;
-  color: #111;
-}
-
-.map-filter-section {
-  margin-bottom: 12px;
-}
-
-.map-filter-section:last-child {
-  margin-bottom: 0;
-}
-
-.map-filter-label {
-  display: block;
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: #666;
-  margin-bottom: 6px;
-}
-
-.map-mode-group {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.map-filter-select {
-  padding: 8px 10px;
-  font-size: 13px;
-}
-
-.map-years-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.map-year-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 10px;
-  border-radius: 999px;
-  border: 1px solid #dcdcdc;
-  background: #f8f8f8;
-  font-size: 13px;
-  font-weight: 500;
-  color: #222;
-  cursor: pointer;
-  user-select: none;
-  transition: background 0.15s, border-color 0.15s;
-}
-
-.map-year-chip:has(input:checked) {
-  background: #f4d000;
-  border-color: #d9b800;
-  color: #111;
-  font-weight: 600;
-}
-
-.map-year-chip input {
-  accent-color: #111;
-  margin: 0;
-  cursor: pointer;
-}
-
-.map-years-empty {
-  font-size: 12px;
-  color: #888;
-}
-
-/* Vlastní barva označení textu (místo výchozí modré) */
-::selection {
-  background: var(--hlavni-barva, #EFCA08);
-  color: #111111;
-}
-
-::-moz-selection {
-  background: var(--hlavni-barva, #EFCA08);
-  color: #111111;
-}
-
-/* Větší mezera před druhým a dalšími nadpisy sekcí (za předchozím odstavcem) */
-#page-uvod h2,
-#page-uvod h3,
-.content-container h2 + h3,
-.content-container p + h2,
-.content-container p + h3 {
-  margin-top: 28px;
-}
-
-/* Černá barva nadpisů v obsahu */
-.content-container h1,
-.content-container h2,
-.content-container h3,
-#page-uvod h1,
-#page-uvod h2,
-#page-uvod h3 {
-  color: #111111;
-}
-
-/* Skrytí vypnutých funkcí (Adopce / Čištění) */
-.feature-disabled {
-  display: none !important;
-}
-
-/* Filtr mapy: kolečka u roků, vertikální zarovnání na střed a žlutý výběr */
-#map-filter-years .map-choice-row,
-#map-filter-addresses .map-choice-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
-}
-
-#map-filter-years .map-choice-check {
-  flex: 0 0 18px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  border: 2px solid #999999;
-  background-color: #ffffff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
-}
-
-#map-filter-years .map-choice-row input[type="checkbox"] {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* Vybrané kolečko roku v hlavní barvě aplikace (#EFCA08) */
-#map-filter-years .map-choice-row input[type="checkbox"]:checked + .map-choice-check {
-  background-color: var(--hlavni-barva, #EFCA08);
-  border-color: #111111;
-  box-shadow: inset 0 0 0 3px var(--hlavni-barva, #EFCA08);
-}
-
-#map-filter-years .map-choice-row input[type="checkbox"]:checked + .map-choice-check::after {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: #111111;
-}
-
-#map-filter-years .map-choice-text {
-  line-height: 1.25;
-}
-
-/* Plovoucí okénko (easter egg) pro živou změnu hlavní barvy na lokálu */
-.theme-picker-easter-egg {
-  position: fixed;
-  bottom: 16px;
-  left: 16px;
-  z-index: 9999;
-  background: #ffffff;
-  color: #111111;
-  border: 2px solid #111111;
-  border-radius: 12px;
-  padding: 12px 14px;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 220px;
-}
-
-.theme-picker-easter-egg.hidden {
-  display: none;
-}
-
-.theme-picker-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.theme-picker-close {
-  background: transparent;
-  border: none;
-  color: #111111;
-  font-size: 16px;
-  line-height: 1;
-  cursor: pointer;
-  padding: 2px 6px;
-}
-
-.theme-picker-controls {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.theme-picker-controls input[type="color"] {
-  width: 36px;
-  height: 32px;
-  padding: 0;
-  border: 1px solid #111111;
-  border-radius: 6px;
-  background: transparent;
-  cursor: pointer;
-}
-
-.theme-picker-controls input[type="text"] {
-  width: 100%;
-  padding: 6px 8px;
-  border: 1px solid #cccccc;
-  border-radius: 6px;
-  font-family: monospace;
-  font-size: 13px;
-  color: #111111;
-}
-
-/* Kolečka u roků jen v hlavní barvě bez černého puntíku uprostřed */
-#map-filter-years .map-choice-check {
-  flex: 0 0 18px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  border: 2px solid #999999;
-  background-color: #ffffff;
-  box-sizing: border-box;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
-}
-
-#map-filter-years .map-choice-row input[type="checkbox"]:checked + .map-choice-check {
-  background-color: var(--hlavni-barva, #EFCA08);
-  border-color: #111111;
-  box-shadow: none;
-}
-
-#map-filter-years .map-choice-row input[type="checkbox"]:checked + .map-choice-check::after {
-  content: none;
-}
-
-/* Modál Filtrovat v seznamu: odstup od okrajů, zaoblení a žádná modrá */
-#filter-backdrop {
-  padding: 24px 16px;
-  box-sizing: border-box;
-}
-
-#filter-backdrop .filter-modal,
-#filter-backdrop .filter-card,
-#filter-backdrop > div {
-  max-height: calc(100dvh - 48px);
-  overflow-y: auto;
-  border-radius: 18px;
-  box-sizing: border-box;
-}
-
-#filter-backdrop select,
-#filter-backdrop input[type="checkbox"],
-#filter-backdrop input[type="radio"] {
-  accent-color: var(--hlavni-barva, #EFCA08);
-  border-radius: 10px;
-}
-
-#filter-backdrop select:focus,
-#filter-backdrop select:active {
-  outline: 2px solid #111111;
-  outline-offset: 1px;
-  border-color: #111111;
-}
-
-/* Jemný posuvník uvnitř modálu */
-#filter-backdrop *::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-#filter-backdrop *::-webkit-scrollbar-track {
-  background: #f2f2f2;
-  border-radius: 999px;
-}
-
-#filter-backdrop *::-webkit-scrollbar-thumb {
-  background: #c4c4c4;
-  border-radius: 999px;
-}
-
-#filter-backdrop *::-webkit-scrollbar-thumb:hover {
-  background: var(--hlavni-barva, #EFCA08);
 }

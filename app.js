@@ -491,7 +491,6 @@ function openMapPopup(stone) {
   wrap.className = 'stone-popup-card';
   let popup = null;
 
-  // Fotka kamene jako první nahoře
   const photoUrl = resolvePhotoUrl(stone.photo);
   if (photoUrl) {
     const img = document.createElement('img');
@@ -500,7 +499,6 @@ function openMapPopup(stone) {
     img.className = 'stone-popup-photo';
     img.onload = () => { if (popup) popup.update(); };
     img.onerror = () => {
-      console.warn('Nepodařilo se načíst fotku kamene:', photoUrl);
       img.style.display = 'none';
       if (popup) popup.update();
     };
@@ -832,11 +830,13 @@ function applyFeatureFlags() {
   if (!appFeatures.adoption) {
     activeFilters.adoption = '';
     if (LIST_DOM.selectAdoption) LIST_DOM.selectAdoption.value = '';
+    syncCustomSelectUI(LIST_DOM.selectAdoption);
   }
 
   if (!appFeatures.cleaning) {
     activeFilters.status = '';
     if (LIST_DOM.selectStatus) LIST_DOM.selectStatus.value = '';
+    syncCustomSelectUI(LIST_DOM.selectStatus);
   }
 
   if ((mapMode === 'adoption' && !appFeatures.adoption) || (mapMode === 'cleaning' && !appFeatures.cleaning)) {
@@ -923,7 +923,6 @@ function showPage(targetId, updateUrl = true) {
   }
 }
 
-// A) Otevření v původní kartě (mobil)
 function openMobileCard(stone, pushUrl = true) {
   currentStone = stone;
   const photoUrl = resolvePhotoUrl(stone.photo);
@@ -992,7 +991,6 @@ function closeMobileCard(updateUrl = true) {
   }
 }
 
-// B) Otevření v samostatné stránce (počítač)
 function openDesktopPage(stone, pushUrl = true) {
   const activePage = document.querySelector('.page.active');
   if (activePage && activePage.id !== 'page-detail') {
@@ -1058,7 +1056,6 @@ function openDesktopPage(stone, pushUrl = true) {
   }
 }
 
-// Rozhodne podle šířky obrazovky (mobil vs. počítač)
 function openStone(stone, pushUrl = true) {
   if (isMobileView()) {
     openMobileCard(stone, pushUrl);
@@ -1097,7 +1094,6 @@ window.addEventListener('popstate', () => {
   }
 });
 
-// Tlačítka pro zavření / návrat / přechod na mapu
 document.getElementById('close-detail').onclick = () => closeMobileCard(true);
 DOM.backdrop.addEventListener('click', (e) => {
   if (e.target === DOM.backdrop) closeMobileCard(true);
@@ -1122,7 +1118,6 @@ if (DOM.pageShowOnMapBtn) {
   });
 }
 
-// Sdílení odkazu (mobil = čistá tenká ikonka)
 async function copyCurrentStoneLink(btnEl, defaultHtml, copiedHtml) {
   if (!currentStone) return;
   const shareUrl = getStoneUrl(currentStone);
@@ -1155,7 +1150,6 @@ if (DOM.cardShareBtn) {
   );
 }
 
-// Uložení data čištění (z mobilní karty i z počítačové stránky)
 function handleCleaningSubmit(e, dateInputEl, feedbackEl) {
   e.preventDefault();
   if (!currentStone || !dateInputEl.value) return;
@@ -1283,7 +1277,7 @@ navButtons.forEach(btn => {
 });
 
 // ==========================================
-// 9. SEZNAM KAMENŮ, FILTROVÁNÍ A NAŠEPTÁVAČ
+// 9. SEZNAM KAMENŮ, SJEDNOCENÉ ŽLUTÉ FILTRY A NAŠEPTÁVAČ
 // ==========================================
 const LIST_DOM = {
   container: document.getElementById('stones-list'),
@@ -1302,11 +1296,139 @@ const LIST_DOM = {
 
 const activeFilters = {
   name: '',
-  address: '',
+  addresses: new Set(),
   status: '',
   adoption: '',
   year: ''
 };
+
+let draftAddresses = new Set();
+const customSelectRegistry = new Map();
+
+function closeAllCustomSelects(exceptSelect = null) {
+  customSelectRegistry.forEach((entry, selectEl) => {
+    if (selectEl !== exceptSelect) {
+      entry.menu.classList.add('hidden');
+      entry.wrap.classList.remove('open');
+    }
+  });
+}
+
+function formatSelectedAddressesLabel(addrSet) {
+  if (!addrSet || addrSet.size === 0) return 'Všechny adresy';
+  if (addrSet.size === 1) return [...addrSet][0];
+  return `Vybráno adres: ${addrSet.size}`;
+}
+
+function syncCustomSelectUI(selectEl) {
+  const entry = customSelectRegistry.get(selectEl);
+  if (!entry) return;
+
+  if (entry.multi) {
+    entry.labelSpan.textContent = formatSelectedAddressesLabel(draftAddresses);
+    entry.menu.querySelectorAll('.custom-filter-option').forEach((btn) => {
+      const val = btn.dataset.value || '';
+      const isSelected = val === '' ? draftAddresses.size === 0 : draftAddresses.has(val);
+      btn.classList.toggle('selected', isSelected);
+    });
+  } else {
+    const selectedOpt = selectEl.options[selectEl.selectedIndex];
+    entry.labelSpan.textContent = selectedOpt ? selectedOpt.textContent : '';
+    const currentVal = selectEl.value || '';
+    entry.menu.querySelectorAll('.custom-filter-option').forEach((btn) => {
+      btn.classList.toggle('selected', (btn.dataset.value || '') === currentVal);
+    });
+  }
+}
+
+function enhanceCustomSelect(selectEl, { multi = false } = {}) {
+  if (!selectEl) return;
+
+  let entry = customSelectRegistry.get(selectEl);
+  if (!entry) {
+    selectEl.style.display = 'none';
+
+    const wrap = document.createElement('div');
+    wrap.className = 'custom-filter-dropdown';
+
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'custom-filter-trigger';
+
+    const labelSpan = document.createElement('span');
+    labelSpan.className = 'custom-filter-label';
+
+    const icon = document.createElement('i');
+    icon.className = 'fas fa-chevron-down custom-filter-chevron';
+
+    trigger.appendChild(labelSpan);
+    trigger.appendChild(icon);
+
+    const menu = document.createElement('div');
+    menu.className = 'custom-filter-menu hidden';
+
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = menu.classList.contains('hidden');
+      closeAllCustomSelects(selectEl);
+      menu.classList.toggle('hidden', !willOpen);
+      wrap.classList.toggle('open', willOpen);
+    });
+
+    selectEl.parentNode.insertBefore(wrap, selectEl);
+    wrap.appendChild(trigger);
+    wrap.appendChild(menu);
+
+    entry = { wrap, trigger, labelSpan, menu, multi };
+    customSelectRegistry.set(selectEl, entry);
+  }
+
+  entry.multi = multi;
+  entry.menu.innerHTML = '';
+
+  Array.from(selectEl.options).forEach((opt) => {
+    const optBtn = document.createElement('button');
+    optBtn.type = 'button';
+    optBtn.className = 'custom-filter-option';
+    optBtn.dataset.value = opt.value;
+
+  const indicator = document.createElement('span');
+indicator.className = 'custom-filter-indicator radio';
+    const textSpan = document.createElement('span');
+    textSpan.textContent = opt.textContent;
+
+    optBtn.appendChild(indicator);
+    optBtn.appendChild(textSpan);
+
+    optBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (multi) {
+        if (opt.value === '') {
+          draftAddresses.clear();
+        } else if (draftAddresses.has(opt.value)) {
+          draftAddresses.delete(opt.value);
+        } else {
+          draftAddresses.add(opt.value);
+        }
+        syncCustomSelectUI(selectEl);
+      } else {
+        selectEl.value = opt.value;
+        syncCustomSelectUI(selectEl);
+        closeAllCustomSelects();
+      }
+    });
+
+    entry.menu.appendChild(optBtn);
+  });
+
+  syncCustomSelectUI(selectEl);
+}
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.custom-filter-dropdown')) {
+    closeAllCustomSelects();
+  }
+});
 
 function hideFilterSuggestions() {
   if (LIST_DOM.nameSuggestions) {
@@ -1316,20 +1438,28 @@ function hideFilterSuggestions() {
 }
 
 function populateAddressFilter() {
-  if (!LIST_DOM.selectAddress) return;
-  const currentVal = LIST_DOM.selectAddress.value;
-  const addresses = [...new Set(appStones.map(s => s.address).filter(Boolean))].sort((a, b) =>
-    a.localeCompare(b, 'cs')
-  );
+  if (LIST_DOM.selectAddress) {
+    const addresses = [...new Set(appStones.map(s => s.address).filter(Boolean))].sort((a, b) =>
+      a.localeCompare(b, 'cs')
+    );
 
-  LIST_DOM.selectAddress.innerHTML = '<option value="">Všechny adresy</option>';
-  addresses.forEach(addr => {
-    const opt = document.createElement('option');
-    opt.value = addr;
-    opt.textContent = addr;
-    LIST_DOM.selectAddress.appendChild(opt);
-  });
-  LIST_DOM.selectAddress.value = currentVal;
+    LIST_DOM.selectAddress.innerHTML = '<option value="">Všechny adresy</option>';
+    addresses.forEach(addr => {
+      const opt = document.createElement('option');
+      opt.value = addr;
+      opt.textContent = addr;
+      LIST_DOM.selectAddress.appendChild(opt);
+    });
+    enhanceCustomSelect(LIST_DOM.selectAddress, { multi: true });
+  }
+
+  if (LIST_DOM.selectStatus) {
+    enhanceCustomSelect(LIST_DOM.selectStatus, { multi: false });
+  }
+
+  if (LIST_DOM.selectAdoption) {
+    enhanceCustomSelect(LIST_DOM.selectAdoption, { multi: false });
+  }
 
   if (LIST_DOM.selectYear) {
     const currentYear = LIST_DOM.selectYear.value;
@@ -1345,6 +1475,7 @@ function populateAddressFilter() {
       LIST_DOM.selectYear.appendChild(opt);
     });
     LIST_DOM.selectYear.value = currentYear;
+    enhanceCustomSelect(LIST_DOM.selectYear, { multi: false });
   }
 }
 
@@ -1355,7 +1486,7 @@ function renderList() {
   const filtered = appStones
     .filter(stone => {
       if (query && !matchesStoneName(stone, query)) return false;
-      if (activeFilters.address && stone.address !== activeFilters.address) return false;
+      if (activeFilters.addresses.size > 0 && !activeFilters.addresses.has(stone.address)) return false;
       if (activeFilters.status && getCleaningStatus(stone.lastCleaned) !== activeFilters.status) return false;
       if (activeFilters.adoption === 'free' && stone.adopted) return false;
       if (activeFilters.adoption === 'adopted' && !stone.adopted) return false;
@@ -1368,7 +1499,7 @@ function renderList() {
 
   const hasFilter = Boolean(
     activeFilters.name ||
-    activeFilters.address ||
+    activeFilters.addresses.size > 0 ||
     activeFilters.status ||
     activeFilters.adoption ||
     activeFilters.year
@@ -1428,22 +1559,31 @@ function renderList() {
 
 if (LIST_DOM.btnOpen) {
   LIST_DOM.btnOpen.addEventListener('click', () => {
+    draftAddresses = new Set(activeFilters.addresses);
     populateAddressFilter();
     LIST_DOM.inputName.value = activeFilters.name;
-    LIST_DOM.selectAddress.value = activeFilters.address;
     LIST_DOM.selectStatus.value = activeFilters.status;
     if (LIST_DOM.selectAdoption) LIST_DOM.selectAdoption.value = activeFilters.adoption;
     if (LIST_DOM.selectYear) LIST_DOM.selectYear.value = activeFilters.year;
+
+    syncCustomSelectUI(LIST_DOM.selectAddress);
+    syncCustomSelectUI(LIST_DOM.selectStatus);
+    syncCustomSelectUI(LIST_DOM.selectAdoption);
+    syncCustomSelectUI(LIST_DOM.selectYear);
+
     hideFilterSuggestions();
+    closeAllCustomSelects();
     LIST_DOM.backdrop.classList.add('active');
   });
 
   LIST_DOM.backdrop.addEventListener('click', (e) => {
     if (e.target === LIST_DOM.backdrop) {
       hideFilterSuggestions();
+      closeAllCustomSelects();
       LIST_DOM.backdrop.classList.remove('active');
     } else if (!e.target.closest('.filter-group')) {
       hideFilterSuggestions();
+      closeAllCustomSelects();
     }
   });
 
@@ -1481,27 +1621,36 @@ if (LIST_DOM.btnOpen) {
 
   LIST_DOM.btnApply.addEventListener('click', () => {
     activeFilters.name = LIST_DOM.inputName.value.trim();
-    activeFilters.address = LIST_DOM.selectAddress.value;
+    activeFilters.addresses = new Set(draftAddresses);
     activeFilters.status = LIST_DOM.selectStatus.value;
     activeFilters.adoption = LIST_DOM.selectAdoption ? LIST_DOM.selectAdoption.value : '';
     activeFilters.year = LIST_DOM.selectYear ? LIST_DOM.selectYear.value : '';
     hideFilterSuggestions();
+    closeAllCustomSelects();
     LIST_DOM.backdrop.classList.remove('active');
     renderList();
   });
 
   LIST_DOM.btnReset.addEventListener('click', () => {
     LIST_DOM.inputName.value = '';
-    LIST_DOM.selectAddress.value = '';
+    draftAddresses.clear();
     LIST_DOM.selectStatus.value = '';
     if (LIST_DOM.selectAdoption) LIST_DOM.selectAdoption.value = '';
     if (LIST_DOM.selectYear) LIST_DOM.selectYear.value = '';
+
     activeFilters.name = '';
-    activeFilters.address = '';
+    activeFilters.addresses.clear();
     activeFilters.status = '';
     activeFilters.adoption = '';
     activeFilters.year = '';
+
+    syncCustomSelectUI(LIST_DOM.selectAddress);
+    syncCustomSelectUI(LIST_DOM.selectStatus);
+    syncCustomSelectUI(LIST_DOM.selectAdoption);
+    syncCustomSelectUI(LIST_DOM.selectYear);
+
     hideFilterSuggestions();
+    closeAllCustomSelects();
     renderList();
   });
 }
@@ -1556,14 +1705,10 @@ if (LIST_DOM.btnOpen) {
   }
 })();
 
-// Start aplikace
-
 // ==========================================
-// 11. Hlavní barva (jen toto zařízení) EASTER EGG
+// 11. EASTER EGG PRO ZMĚNU HLAVNÍ BARVY (JEN V TOMTO PROHLÍŽEČI)
 // ==========================================
 (function initLocalThemePickerEasterEgg() {
-
-
   const STORAGE_KEY = 'stolpersteine_local_theme_color';
   const defaultColor =
     getComputedStyle(document.documentElement).getPropertyValue('--hlavni-barva').trim() || '#EFCA08';
@@ -1586,13 +1731,13 @@ if (LIST_DOM.btnOpen) {
   const panel = document.createElement('div');
   panel.className = 'theme-picker-easter-egg hidden';
   panel.setAttribute('role', 'dialog');
-  panel.setAttribute('aria-label', 'Změna hlavní barvy (lokál)');
+  panel.setAttribute('aria-label', 'Změna hlavní barvy v tomto prohlížeči');
 
   const header = document.createElement('div');
   header.className = 'theme-picker-header';
 
   const title = document.createElement('span');
-  title.textContent = 'Hlavní barva (lokál)';
+  title.textContent = 'Hlavní barva (jen zde)';
 
   const closeBtn = document.createElement('button');
   closeBtn.type = 'button';
@@ -1673,4 +1818,5 @@ if (LIST_DOM.btnOpen) {
   });
 })();
 
+// Start aplikace
 loadSavedData();
