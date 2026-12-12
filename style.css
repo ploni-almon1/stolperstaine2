@@ -1970,3 +1970,33 @@ html {
   font-size: 12px;
   color: #888;
 }
+
+/* Vlastní barva označení textu (místo výchozí modré) */
+::selection {
+  background: var(--hlavni-barva, #EFCA08);
+  color: #111111;
+}
+
+::-moz-selection {
+  background: var(--hlavni-barva, #EFCA08);
+  color: #111111;
+}
+
+/* Větší mezera před druhým a dalšími nadpisy sekcí (za předchozím odstavcem) */
+#page-uvod h2,
+#page-uvod h3,
+.content-container h2 + h3,
+.content-container p + h2,
+.content-container p + h3 {
+  margin-top: 28px;
+}
+
+/* Černá barva nadpisů v obsahu */
+.content-container h1,
+.content-container h2,
+.content-container h3,
+#page-uvod h1,
+#page-uvod h2,
+#page-uvod h3 {
+  color: #111111;
+}
