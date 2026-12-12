@@ -1559,10 +1559,10 @@ if (LIST_DOM.btnOpen) {
 // Start aplikace
 
 // ==========================================
-// 11. LOKÁLNÍ EASTER EGG PRO ZMĚNU HLAVNÍ BARVY
+// 11. Hlavní barva (jen toto zařízení) EASTER EGG
 // ==========================================
 (function initLocalThemePickerEasterEgg() {
-  if (!isLocalhost()) return;
+
 
   const STORAGE_KEY = 'stolpersteine_local_theme_color';
   const defaultColor =
