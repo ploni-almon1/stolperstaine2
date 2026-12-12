@@ -13,21 +13,6 @@ function getField(fields, ...candidates) {
   return '';
 }
 
-function getOptionalBooleanField(fields, ...candidates) {
-  const keys = Object.keys(fields);
-  for (const name of candidates) {
-    if (fields[name] !== undefined && fields[name] !== null) {
-      return Boolean(fields[name]);
-    }
-    const lower = name.toLowerCase();
-    const match = keys.find((k) => k.toLowerCase() === lower);
-    if (match && fields[match] !== undefined && fields[match] !== null) {
-      return Boolean(fields[match]);
-    }
-  }
-  return undefined;
-}
-
 function extractPhotoUrl(f) {
   const raw = getField(f, 'Fotka', 'Foto', 'Fotografie', 'Obrazek', 'Obrázek', 'Image', 'Photo', 'Fotky');
   if (Array.isArray(raw) && raw[0]) {
@@ -65,15 +50,25 @@ async function fetchAirtableTable(baseId, tableName, headers) {
   return allRecords;
 }
 
+function findMainSettingsRow(nastaveniRecords) {
+  if (!Array.isArray(nastaveniRecords) || nastaveniRecords.length === 0) return null;
+  return (
+    nastaveniRecords.find((r) => {
+      const name = String(getField(r.fields || {}, 'Name', 'Prvek', 'Nazev', 'Název') || '').toLowerCase();
+      return name.includes('hlavni') || name.includes('hlavní') || name.includes('pardubice');
+    }) || nastaveniRecords[0]
+  );
+}
+
 async function getCleaningEnabledFromSettings(baseId, headers) {
   try {
     const nastaveniRecords = await fetchAirtableTable(baseId, 'Nastaveni', headers);
-    for (const rec of nastaveniRecords) {
-      const val = getOptionalBooleanField(rec.fields || {}, 'Cisteni', 'Čištění', 'PovolitCisteni');
-      if (val !== undefined) return val;
+    const settingsRow = findMainSettingsRow(nastaveniRecords);
+    if (settingsRow) {
+      return Boolean(getField(settingsRow.fields || {}, 'Cisteni', 'Čištění', 'PovolitCisteni'));
     }
   } catch {
-    // Pokud tabulka Nastaveni neexistuje nebo není dostupná, necháme zápis povolený
+    // Pokud tabulka Nastaveni není dostupná, necháme zápis povolený
   }
   return true;
 }
@@ -134,11 +129,8 @@ export default async function handler(req, res) {
         }
       });
 
-      // Úvodní obrázek a přepínače funkcí z tabulky Nastaveni
+      // Úvodní obrázek z tabulky Nastaveni
       let introPhoto = '';
-      let adoption = undefined;
-      let cleaning = undefined;
-
       for (const rec of nastaveniRecords) {
         const f = rec.fields || {};
         const label = String(getField(f, 'Name', 'Prvek', 'Nazev', 'Název') || '').toLowerCase();
@@ -146,22 +138,19 @@ export default async function handler(req, res) {
         if (photo && (!introPhoto || label.includes('uvod') || label.includes('úvod'))) {
           introPhoto = photo;
         }
-
-        if (adoption === undefined) {
-          const adoptedFlag = getOptionalBooleanField(f, 'Adopce', 'PovolitAdopci');
-          if (adoptedFlag !== undefined) adoption = adoptedFlag;
-        }
-
-        if (cleaning === undefined) {
-          const cleaningFlag = getOptionalBooleanField(f, 'Cisteni', 'Čištění', 'PovolitCisteni');
-          if (cleaningFlag !== undefined) cleaning = cleaningFlag;
-        }
       }
 
-      const features = {
-        adoption: adoption === undefined ? true : adoption,
-        cleaning: cleaning === undefined ? true : cleaning,
-      };
+      // Přepínače funkcí z hlavního řádku v tabulce Nastaveni
+      const settingsRow = findMainSettingsRow(nastaveniRecords);
+      const features = settingsRow
+        ? {
+            adoption: Boolean(getField(settingsRow.fields || {}, 'Adopce', 'PovolitAdopci')),
+            cleaning: Boolean(getField(settingsRow.fields || {}, 'Cisteni', 'Čištění', 'PovolitCisteni')),
+          }
+        : {
+            adoption: true,
+            cleaning: true,
+          };
 
       res.setHeader('Cache-Control', 's-maxage=1800, stale-while-revalidate=60');
       return res.status(200).json({ stones, cleaningPhotos, introPhoto, features });
