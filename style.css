@@ -2141,3 +2141,52 @@ html {
 #map-filter-years .map-choice-row input[type="checkbox"]:checked + .map-choice-check::after {
   content: none;
 }
+
+/* Modál Filtrovat v seznamu: odstup od okrajů, zaoblení a žádná modrá */
+#filter-backdrop {
+  padding: 24px 16px;
+  box-sizing: border-box;
+}
+
+#filter-backdrop .filter-modal,
+#filter-backdrop .filter-card,
+#filter-backdrop > div {
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+  border-radius: 18px;
+  box-sizing: border-box;
+}
+
+#filter-backdrop select,
+#filter-backdrop input[type="checkbox"],
+#filter-backdrop input[type="radio"] {
+  accent-color: var(--hlavni-barva, #EFCA08);
+  border-radius: 10px;
+}
+
+#filter-backdrop select:focus,
+#filter-backdrop select:active {
+  outline: 2px solid #111111;
+  outline-offset: 1px;
+  border-color: #111111;
+}
+
+/* Jemný posuvník uvnitř modálu */
+#filter-backdrop *::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+#filter-backdrop *::-webkit-scrollbar-track {
+  background: #f2f2f2;
+  border-radius: 999px;
+}
+
+#filter-backdrop *::-webkit-scrollbar-thumb {
+  background: #c4c4c4;
+  border-radius: 999px;
+}
+
+#filter-backdrop *::-webkit-scrollbar-thumb:hover {
+  background: var(--hlavni-barva, #EFCA08);
+}
