@@ -345,6 +345,7 @@ html {
   display: flex;
   gap: 12px;
   align-items: center;
+  min-width: 0;
 }
 
 .icon-btn,
@@ -387,6 +388,8 @@ html {
 .stav-dropdown {
   position: relative;
   flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
 }
 
 .stav-caret {
@@ -2227,22 +2230,4 @@ html {
     align-items: flex-start;
     padding: 20px;
   }
-}
-
-.top-right-controls {
-  position: absolute;
-  top: 20px;
-  right: 20px;
-  z-index: 1000;
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  max-width: calc(100% - 90px);
-}
-
-.stav-dropdown {
-  position: relative;
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
 }
