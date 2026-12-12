@@ -1174,7 +1174,7 @@ document.getElementById('page-cleaning-form').onsubmit = (e) =>
 let userLocationMarker = null;
 map.on('locationfound', (e) => {
   if (userLocationMarker) userLocationMarker.setLatLng(e.latlng);
-  else userLocationMarker = L.circleMarker(e.latlng, { color: '#3498db', fillColor: '#3498db', fillOpacity: 1, radius: 8, weight: 3 }).addTo(map);
+  else userLocationMarker = L.circleMarker(e.latlng, { color: '#4357AD', fillColor: '#4357AD', fillOpacity: 1, radius: 8, weight: 3 }).addTo(map);
 });
 
 // ==========================================
