@@ -2228,3 +2228,21 @@ html {
     padding: 20px;
   }
 }
+
+.top-right-controls {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 1000;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  max-width: calc(100% - 90px);
+}
+
+.stav-dropdown {
+  position: relative;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+}
