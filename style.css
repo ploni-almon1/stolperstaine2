@@ -873,9 +873,13 @@ html {
 .modal-title-row {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
   margin-bottom: 6px;
+}
+
+.modal-title-row .card-share-icon-btn {
+  transform: translateY(-3px);
 }
 
 #detail-name {
