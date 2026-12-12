@@ -172,12 +172,65 @@ function renderAddressSuggestions({ query, inputEl, listEl, onSelect }) {
   listEl.classList.remove('hidden');
 }
 
+// Převede odkaz z prohlížeče galerie na Wikimedia Commons na přímý náhled obrázku
+function normalizeWikimediaUrl(url) {
+  const mediaHashMatch = url.match(/#\/media\/(?:File|Soubor):([^&#?]+)/i);
+  if (mediaHashMatch) {
+    const fileName = decodeURIComponent(mediaHashMatch[1]);
+    return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(fileName)}?width=800`;
+  }
+
+  const wikiFileMatch = url.match(/\/wiki\/(?:File|Soubor):([^&#?]+)/i);
+  if (wikiFileMatch) {
+    const fileName = decodeURIComponent(wikiFileMatch[1]);
+    return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(fileName)}?width=800`;
+  }
+
+  return url;
+}
+
+// Vrátí první použitelný zdroj fotky ze záznamu kamene (nahraná fotka nebo OdkazFotky)
+function getStonePhotoSource(stone) {
+  if (!stone || typeof stone !== 'object') return '';
+  const candidates = [
+    stone.photo,
+    stone.img,
+    stone.image,
+    stone.fotka,
+    stone.OdkazFotky,
+    stone.odkazFotky,
+    stone.odkaz_fotky,
+    stone['Odkaz na fotku'],
+    stone.photoUrl,
+    stone.photo_url
+  ];
+
+  for (const candidate of candidates) {
+    if (Array.isArray(candidate)) {
+      const firstItem = candidate[0];
+      if (typeof firstItem === 'string' && firstItem.trim()) return firstItem.trim();
+      if (firstItem && typeof firstItem.url === 'string' && firstItem.url.trim()) {
+        return firstItem.url.trim();
+      }
+    } else if (typeof candidate === 'string' && candidate.trim()) {
+      return candidate.trim();
+    }
+  }
+
+  return '';
+}
+
 // Zajistí funkční cestu k fotce i na podstránkách /kameny/...
 function resolvePhotoUrl(rawUrl) {
   if (!rawUrl || typeof rawUrl !== 'string') return '';
   const url = rawUrl.trim();
   if (!url) return '';
-  if (/^(https?:\/\/|data:|blob:|\/)/i.test(url)) return url;
+
+  if (/^(https?:\/\/)/i.test(url)) {
+    return normalizeWikimediaUrl(url);
+  }
+
+  if (/^(data:|blob:|\/)/i.test(url)) return url;
   if (window.location.protocol === 'file:') return url;
   return `/${url.replace(/^\.\//, '')}`;
 }
@@ -385,7 +438,7 @@ async function loadSavedData() {
 
       stolpersteine.forEach(s => {
         const entry = {
-          photo: s.photo || s.img || s.image || s.fotka || '',
+          photo: getStonePhotoSource(s),
           link: s.link || s.odkaz || ''
         };
         if (s.name) fallbackByName.set(normalize(s.name), entry);
@@ -399,7 +452,7 @@ async function loadSavedData() {
           fallbackByName.get(normalize(stone.name || '')) ||
           fallbackByCoords.get(`${Number(stone.lat).toFixed(5)},${Number(stone.lng).toFixed(5)}`);
         if (!fallback) return;
-        if (!stone.photo && fallback.photo) stone.photo = fallback.photo;
+        if (!getStonePhotoSource(stone) && fallback.photo) stone.photo = fallback.photo;
         if (!stone.link && fallback.link) stone.link = fallback.link;
       });
     }
@@ -408,7 +461,7 @@ async function loadSavedData() {
     if (typeof stolpersteine !== 'undefined') {
       appStones = stolpersteine.map(s => ({
         ...s,
-        photo: s.photo || s.img || s.image || s.fotka || '',
+        photo: getStonePhotoSource(s),
         link: s.link || s.odkaz || ''
       }));
     }
@@ -525,7 +578,7 @@ function openMapPopup(stone) {
   wrap.className = 'stone-popup-card';
   let popup = null;
 
-  const photoUrl = resolvePhotoUrl(stone.photo);
+  const photoUrl = resolvePhotoUrl(getStonePhotoSource(stone));
   if (photoUrl) {
     const img = document.createElement('img');
     img.src = photoUrl;
@@ -952,7 +1005,7 @@ function showPage(targetId, updateUrl = true) {
 
 function openMobileCard(stone, pushUrl = true) {
   currentStone = stone;
-  const photoUrl = resolvePhotoUrl(stone.photo);
+  const photoUrl = resolvePhotoUrl(getStonePhotoSource(stone));
 
   if (photoUrl) {
     DOM.photo.src = photoUrl;
@@ -1025,7 +1078,7 @@ function openDesktopPage(stone, pushUrl = true) {
   }
 
   currentStone = stone;
-  const photoUrl = resolvePhotoUrl(stone.photo);
+  const photoUrl = resolvePhotoUrl(getStonePhotoSource(stone));
 
   if (photoUrl) {
     DOM.pagePhoto.src = photoUrl;
