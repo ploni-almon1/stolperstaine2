@@ -2119,3 +2119,25 @@ html {
   font-size: 13px;
   color: #111111;
 }
+
+/* Kolečka u roků jen v hlavní barvě bez černého puntíku uprostřed */
+#map-filter-years .map-choice-check {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid #999999;
+  background-color: #ffffff;
+  box-sizing: border-box;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+#map-filter-years .map-choice-row input[type="checkbox"]:checked + .map-choice-check {
+  background-color: var(--hlavni-barva, #EFCA08);
+  border-color: #111111;
+  box-shadow: none;
+}
+
+#map-filter-years .map-choice-row input[type="checkbox"]:checked + .map-choice-check::after {
+  content: none;
+}
