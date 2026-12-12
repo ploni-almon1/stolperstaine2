@@ -135,6 +135,53 @@ function matchesStoneName(stone, query) {
   return words.every(word => haystack.includes(word));
 }
 
+function getUniqueAddresses() {
+  return [...new Set(appStones.map(s => s.address).filter(Boolean))].sort((a, b) =>
+    a.localeCompare(b, 'cs')
+  );
+}
+
+function hideAddressSuggestions(listEl) {
+  if (!listEl) return;
+  listEl.classList.add('hidden');
+  listEl.innerHTML = '';
+}
+
+function renderAddressSuggestions({ query, inputEl, listEl, onSelect }) {
+  if (!listEl) return;
+  const q = normalize((query || '').trim());
+  listEl.innerHTML = '';
+
+  if (q.length < 1) {
+    listEl.classList.add('hidden');
+    return;
+  }
+
+  const words = q.split(/\s+/).filter(Boolean);
+  const matches = getUniqueAddresses().filter(addr => {
+    const normAddr = normalize(addr);
+    return words.every(w => normAddr.includes(w));
+  });
+
+  if (matches.length === 0) {
+    listEl.classList.add('hidden');
+    return;
+  }
+
+  matches.forEach(addr => {
+    const li = document.createElement('li');
+    li.textContent = addr;
+    li.addEventListener('click', () => {
+      onSelect(addr);
+      hideAddressSuggestions(listEl);
+      if (inputEl) inputEl.value = '';
+    });
+    listEl.appendChild(li);
+  });
+
+  listEl.classList.remove('hidden');
+}
+
 // Zajistí funkční cestu k fotce i na podstránkách /kameny/...
 function resolvePhotoUrl(rawUrl) {
   if (!rawUrl || typeof rawUrl !== 'string') return '';
@@ -255,11 +302,11 @@ const DOM = {
   btnStavLabel: document.getElementById('btn-stav-label'),
   stavMenu: document.getElementById('stav-menu'),
   stavOptions: document.querySelectorAll('.stav-option'),
-  mapFilterAddresses: document.getElementById('map-filter-addresses'),
+  inputMapAddress: document.getElementById('map-filter-address-search'),
+  mapAddressSuggestions: document.getElementById('map-filter-address-suggestions'),
+  selectMapAddress: document.getElementById('map-filter-address'),
   mapFilterYears: document.getElementById('map-filter-years'),
   btnMapFilterReset: document.getElementById('btn-map-filter-reset'),
-  btnMapFilterApply: document.getElementById('btn-map-filter-apply'),
-  btnMapFilterCancel: document.getElementById('btn-map-filter-cancel'),
 
   // Ostatní ovládací prvky
   mapContainer: document.getElementById('map'),
@@ -280,7 +327,6 @@ if (DOM.pageDateInput) DOM.pageDateInput.max = todayIso;
 // 2. NAČÍTÁNÍ A UKLÁDÁNÍ DAT (AIRTABLE)
 // ==========================================
 function applyDynamicPhotos() {
-  // 1) Úvodní obrázek z tabulky Nastaveni
   if (DOM.uvodPhotoWrap && DOM.uvodPhoto) {
     const introUrl = resolvePhotoUrl(appIntroPhoto);
     if (introUrl) {
@@ -294,7 +340,6 @@ function applyDynamicPhotos() {
     }
   }
 
-  // 2) Fotky ke krokům čištění (1 až 6) z tabulky NavodCisteni
   document.querySelectorAll('#page-cisteni .cisteni-slide').forEach((slide, idx) => {
     const stepNum = Number(slide.dataset.step) || idx + 1;
     const photoUrl = resolvePhotoUrl(appCleaningPhotos[stepNum]);
@@ -344,7 +389,6 @@ async function loadSavedData() {
       }
     }
 
-    // Doplnění fotky a odkazu ze zálohy data.js podle jména nebo souřadnic, pokud v Airtable chybí
     if (typeof stolpersteine !== 'undefined' && Array.isArray(stolpersteine)) {
       const fallbackByName = new Map();
       const fallbackByCoords = new Map();
@@ -600,13 +644,12 @@ function updateMapFilterButtonState() {
   DOM.btnStav.classList.toggle('active', isActive);
 }
 
-function createChoiceRow({ inputType, inputName, value, labelText, checked, onChange }) {
+function createYearChoiceRow({ value, labelText, checked, onChange }) {
   const row = document.createElement('label');
   row.className = 'map-choice-row';
 
   const input = document.createElement('input');
-  input.type = inputType;
-  if (inputName) input.name = inputName;
+  input.type = 'checkbox';
   input.value = value;
   input.checked = Boolean(checked);
   input.addEventListener('change', () => onChange(input));
@@ -625,47 +668,25 @@ function createChoiceRow({ inputType, inputName, value, labelText, checked, onCh
 }
 
 function populateMapFilterControls() {
-  if (DOM.mapFilterAddresses) {
-    const addresses = [...new Set(appStones.map(s => s.address).filter(Boolean))].sort((a, b) =>
-      a.localeCompare(b, 'cs')
-    );
+  if (DOM.selectMapAddress) {
+    const addresses = getUniqueAddresses();
 
-    DOM.mapFilterAddresses.innerHTML = '';
-
-    const allRow = createChoiceRow({
-      inputType: 'radio',
-      inputName: 'map-address-choice',
-      value: '',
-      labelText: 'Všechny adresy',
-      checked: mapFilters.address === '',
-      onChange: (input) => {
-        if (input.checked) {
-          mapFilters.address = '';
-          updateMapFilterButtonState();
-          map.closePopup();
-          renderMarkers();
-        }
-      }
-    });
-    DOM.mapFilterAddresses.appendChild(allRow);
-
+    DOM.selectMapAddress.innerHTML = '<option value="">Všechny adresy</option>';
     addresses.forEach(addr => {
-      const row = createChoiceRow({
-        inputType: 'radio',
-        inputName: 'map-address-choice',
-        value: addr,
-        labelText: addr,
-        checked: mapFilters.address === addr,
-        onChange: (input) => {
-          if (input.checked) {
-            mapFilters.address = addr;
-            updateMapFilterButtonState();
-            map.closePopup();
-            renderMarkers();
-          }
-        }
-      });
-      DOM.mapFilterAddresses.appendChild(row);
+      const opt = document.createElement('option');
+      opt.value = addr;
+      opt.textContent = addr;
+      DOM.selectMapAddress.appendChild(opt);
+    });
+    DOM.selectMapAddress.value = mapFilters.address || '';
+    enhanceCustomSelect(DOM.selectMapAddress, {
+      multi: false,
+      onChange: (val) => {
+        mapFilters.address = val;
+        updateMapFilterButtonState();
+        map.closePopup();
+        renderMarkers();
+      }
     });
   }
 
@@ -682,8 +703,7 @@ function populateMapFilterControls() {
     }
 
     years.forEach(yr => {
-      const row = createChoiceRow({
-        inputType: 'checkbox',
+      const row = createYearChoiceRow({
         value: yr,
         labelText: yr,
         checked: mapFilters.years.has(yr),
@@ -698,6 +718,32 @@ function populateMapFilterControls() {
       DOM.mapFilterYears.appendChild(row);
     });
   }
+}
+
+if (DOM.inputMapAddress && DOM.mapAddressSuggestions) {
+  DOM.inputMapAddress.addEventListener('input', (e) => {
+    renderAddressSuggestions({
+      query: e.target.value,
+      inputEl: DOM.inputMapAddress,
+      listEl: DOM.mapAddressSuggestions,
+      onSelect: (addr) => {
+        mapFilters.address = addr;
+        if (DOM.selectMapAddress) {
+          DOM.selectMapAddress.value = addr;
+          syncCustomSelectUI(DOM.selectMapAddress);
+        }
+        updateMapFilterButtonState();
+        map.closePopup();
+        renderMarkers();
+      }
+    });
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#map-filter-address-search') && !e.target.closest('#map-filter-address-suggestions')) {
+      hideAddressSuggestions(DOM.mapAddressSuggestions);
+    }
+  });
 }
 
 function renderMarkers() {
@@ -794,6 +840,8 @@ function renderMarkers() {
 
 function closeStavMenu() {
   if (!DOM.stavMenu || !DOM.stavDropdown || !DOM.btnStav) return;
+  closeAllCustomSelects();
+  hideAddressSuggestions(DOM.mapAddressSuggestions);
   DOM.stavMenu.classList.add('hidden');
   DOM.stavDropdown.classList.remove('open');
   DOM.btnStav.setAttribute('aria-expanded', 'false');
@@ -814,6 +862,8 @@ function setMapMode(mode) {
 function resetMapFilters() {
   mapFilters.address = '';
   mapFilters.years.clear();
+  if (DOM.inputMapAddress) DOM.inputMapAddress.value = '';
+  hideAddressSuggestions(DOM.mapAddressSuggestions);
   populateMapFilterControls();
   setMapMode('default');
 }
@@ -867,19 +917,6 @@ if (DOM.btnStav && DOM.stavMenu) {
   if (DOM.btnMapFilterReset) {
     DOM.btnMapFilterReset.addEventListener('click', () => {
       resetMapFilters();
-    });
-  }
-
-  if (DOM.btnMapFilterApply) {
-    DOM.btnMapFilterApply.addEventListener('click', () => {
-      closeStavMenu();
-    });
-  }
-
-  if (DOM.btnMapFilterCancel) {
-    DOM.btnMapFilterCancel.addEventListener('click', () => {
-      resetMapFilters();
-      closeStavMenu();
     });
   }
 
@@ -1288,6 +1325,8 @@ const LIST_DOM = {
   btnApply: document.getElementById('btn-filter-apply'),
   inputName: document.getElementById('filter-name'),
   nameSuggestions: document.getElementById('filter-name-suggestions'),
+  inputAddress: document.getElementById('filter-address-search'),
+  addressSuggestions: document.getElementById('filter-address-suggestions'),
   selectAddress: document.getElementById('filter-address'),
   selectStatus: document.getElementById('filter-status'),
   selectAdoption: document.getElementById('filter-adoption'),
@@ -1341,7 +1380,7 @@ function syncCustomSelectUI(selectEl) {
   }
 }
 
-function enhanceCustomSelect(selectEl, { multi = false } = {}) {
+function enhanceCustomSelect(selectEl, { multi = false, onChange = null } = {}) {
   if (!selectEl) return;
 
   let entry = customSelectRegistry.get(selectEl);
@@ -1379,11 +1418,12 @@ function enhanceCustomSelect(selectEl, { multi = false } = {}) {
     wrap.appendChild(trigger);
     wrap.appendChild(menu);
 
-    entry = { wrap, trigger, labelSpan, menu, multi };
+    entry = { wrap, trigger, labelSpan, menu, multi, onChange };
     customSelectRegistry.set(selectEl, entry);
   }
 
   entry.multi = multi;
+  entry.onChange = onChange;
   entry.menu.innerHTML = '';
 
   Array.from(selectEl.options).forEach((opt) => {
@@ -1392,8 +1432,9 @@ function enhanceCustomSelect(selectEl, { multi = false } = {}) {
     optBtn.className = 'custom-filter-option';
     optBtn.dataset.value = opt.value;
 
-  const indicator = document.createElement('span');
-indicator.className = 'custom-filter-indicator radio';
+    const indicator = document.createElement('span');
+    indicator.className = 'custom-filter-indicator';
+
     const textSpan = document.createElement('span');
     textSpan.textContent = opt.textContent;
 
@@ -1411,10 +1452,12 @@ indicator.className = 'custom-filter-indicator radio';
           draftAddresses.add(opt.value);
         }
         syncCustomSelectUI(selectEl);
+        if (typeof entry.onChange === 'function') entry.onChange([...draftAddresses]);
       } else {
         selectEl.value = opt.value;
         syncCustomSelectUI(selectEl);
         closeAllCustomSelects();
+        if (typeof entry.onChange === 'function') entry.onChange(opt.value);
       }
     });
 
@@ -1435,13 +1478,12 @@ function hideFilterSuggestions() {
     LIST_DOM.nameSuggestions.classList.add('hidden');
     LIST_DOM.nameSuggestions.innerHTML = '';
   }
+  hideAddressSuggestions(LIST_DOM.addressSuggestions);
 }
 
 function populateAddressFilter() {
   if (LIST_DOM.selectAddress) {
-    const addresses = [...new Set(appStones.map(s => s.address).filter(Boolean))].sort((a, b) =>
-      a.localeCompare(b, 'cs')
-    );
+    const addresses = getUniqueAddresses();
 
     LIST_DOM.selectAddress.innerHTML = '<option value="">Všechny adresy</option>';
     addresses.forEach(addr => {
@@ -1562,6 +1604,7 @@ if (LIST_DOM.btnOpen) {
     draftAddresses = new Set(activeFilters.addresses);
     populateAddressFilter();
     LIST_DOM.inputName.value = activeFilters.name;
+    if (LIST_DOM.inputAddress) LIST_DOM.inputAddress.value = '';
     LIST_DOM.selectStatus.value = activeFilters.status;
     if (LIST_DOM.selectAdoption) LIST_DOM.selectAdoption.value = activeFilters.adoption;
     if (LIST_DOM.selectYear) LIST_DOM.selectYear.value = activeFilters.year;
@@ -1619,6 +1662,20 @@ if (LIST_DOM.btnOpen) {
     LIST_DOM.nameSuggestions.classList.remove('hidden');
   });
 
+  if (LIST_DOM.inputAddress && LIST_DOM.addressSuggestions) {
+    LIST_DOM.inputAddress.addEventListener('input', (e) => {
+      renderAddressSuggestions({
+        query: e.target.value,
+        inputEl: LIST_DOM.inputAddress,
+        listEl: LIST_DOM.addressSuggestions,
+        onSelect: (addr) => {
+          draftAddresses.add(addr);
+          syncCustomSelectUI(LIST_DOM.selectAddress);
+        }
+      });
+    });
+  }
+
   LIST_DOM.btnApply.addEventListener('click', () => {
     activeFilters.name = LIST_DOM.inputName.value.trim();
     activeFilters.addresses = new Set(draftAddresses);
@@ -1633,6 +1690,7 @@ if (LIST_DOM.btnOpen) {
 
   LIST_DOM.btnReset.addEventListener('click', () => {
     LIST_DOM.inputName.value = '';
+    if (LIST_DOM.inputAddress) LIST_DOM.inputAddress.value = '';
     draftAddresses.clear();
     LIST_DOM.selectStatus.value = '';
     if (LIST_DOM.selectAdoption) LIST_DOM.selectAdoption.value = '';

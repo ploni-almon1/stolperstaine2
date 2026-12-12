@@ -398,13 +398,13 @@ html {
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
-  width: 270px;
+  width: 280px;
   max-height: calc(100dvh - 130px);
   overflow-y: auto;
   background: #ffffff;
   border: 1.5px solid var(--hlavni-okraj);
   border-radius: 16px;
-  padding: 12px;
+  padding: 14px;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
   z-index: 1200;
 }
@@ -412,6 +412,43 @@ html {
 .stav-menu.hidden,
 .map-filter-panel.hidden {
   display: none;
+}
+
+.map-filter-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1.5px solid #e6e8ec;
+}
+
+.map-filter-header span {
+  margin: 0;
+  font-family: 'Ubuntu', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  color: #111111;
+}
+
+.map-filter-header .filter-reset-btn {
+  margin-left: auto;
+  padding: 4px 12px;
+}
+
+.map-filter-section {
+  margin-top: 10px;
+}
+
+.map-filter-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #666666;
 }
 
 .stav-option {
@@ -462,22 +499,21 @@ html {
   background: linear-gradient(135deg, var(--hlavni-barva) 50%, var(--barva-adoptovano) 50%);
 }
 
-/* Položky filtru na mapě: adresy i kolečka roků */
-#map-filter-addresses,
+/* Roky položení na mapě: vedle sebe, kolečka 11px, po zaškrtnutí čistě žlutá */
 #map-filter-years {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  max-height: 170px;
-  overflow-y: auto;
-  padding-right: 2px;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
 }
 
 .map-choice-row {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 6px 8px;
+  gap: 7px;
+  padding: 4px 6px;
+  margin: 0;
   border-radius: 10px;
   cursor: pointer;
   transition: background 0.15s ease;
@@ -495,17 +531,17 @@ html {
 }
 
 .map-choice-check {
-  flex: 0 0 17px;
-  width: 17px;
-  height: 17px;
+  flex: 0 0 11px;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
-  border: 2px solid #999999;
+  border: 1.5px solid #8c93a0;
   background-color: #ffffff;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .map-choice-row input:checked + .map-choice-check {
-  background-color: var(--hlavni-barva, #EFCA08);
+  background-color: var(--hlavni-barva);
   border-color: #111111;
 }
 
@@ -1124,7 +1160,7 @@ html {
   color: #777777;
 }
 
-/* Modál Filtrovat (PC i mobil: odstup od okrajů, zaoblené rohy, čistý scrollbar) */
+/* Modál Filtrovat (PC i mobil) */
 .filter-backdrop {
   position: fixed;
   inset: 0;
@@ -1175,7 +1211,7 @@ html {
 
 .filter-modal::-webkit-scrollbar-thumb:hover,
 .filter-modal *::-webkit-scrollbar-thumb:hover {
-  background: var(--hlavni-barva, #EFCA08);
+  background: var(--hlavni-barva);
 }
 
 .filter-modal-header {
@@ -1224,13 +1260,13 @@ html {
 .filter-control {
   width: 100%;
   padding: 12px 14px;
-  border: 1px solid transparent;
+  border: 1.5px solid transparent;
   border-radius: 14px;
   background: #e9ecf1;
   font-family: inherit;
   font-size: 15px;
   color: #111111;
-  accent-color: var(--hlavni-barva, #EFCA08);
+  accent-color: var(--hlavni-barva);
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
@@ -1239,7 +1275,7 @@ html {
   border-color: #111111;
 }
 
-/* Sjednocené vlastní rozbalovací seznamy ve filtru (puntíky všude, posunutá šipka) */
+/* Zaoblené rozbalovací seznamy ve stylu webu */
 .custom-filter-dropdown {
   position: relative;
   width: 100%;
@@ -1251,7 +1287,7 @@ html {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 20px 12px 14px;
+  padding: 12px 22px 12px 14px;
   border: 1.5px solid transparent;
   border-radius: 14px;
   background: #e9ecf1;
@@ -1279,7 +1315,7 @@ html {
   flex-shrink: 0;
   font-size: 12px;
   color: #222222;
-  margin-right: 4px;
+  margin-right: 6px;
   transition: transform 0.18s ease;
 }
 
@@ -1299,7 +1335,7 @@ html {
   border-radius: 16px;
   padding: 6px;
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
-  z-index: 40;
+  z-index: 50;
 }
 
 .custom-filter-option {
@@ -1321,38 +1357,29 @@ html {
 }
 
 .custom-filter-option:hover {
-  background: var(--hlavni-barva-svetla, #fef7d6);
+  background: var(--hlavni-barva-svetla);
 }
 
 .custom-filter-option.selected {
-  background: var(--hlavni-barva-svetla, #fef7d6);
+  background: var(--hlavni-barva-svetla);
   font-weight: 600;
 }
 
+/* Kolečko: šedé nevybrané, čistě žluté po vybrání (bez tečky uvnitř) */
 .custom-filter-indicator {
-  flex: 0 0 17px;
-  width: 17px;
-  height: 17px;
+  flex: 0 0 15px;
+  width: 15px;
+  height: 15px;
   border-radius: 50%;
-  border: 2px solid #8c93a0;
+  border: 1.5px solid #8c93a0;
   background-color: #ffffff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: inline-block;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .custom-filter-option.selected .custom-filter-indicator {
-  background-color: var(--hlavni-barva, #EFCA08);
+  background-color: var(--hlavni-barva);
   border-color: #111111;
-}
-
-.custom-filter-option.selected .custom-filter-indicator::after {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: #111111;
 }
 
 .filter-suggestions {
@@ -1361,15 +1388,15 @@ html {
   left: 0;
   right: 0;
   background: #ffffff;
-  border: 1px solid #d5d9e0;
+  border: 1.5px solid #111111;
   border-radius: 14px;
   list-style: none;
   margin: 0;
   padding: 4px 0;
   max-height: 190px;
   overflow-y: auto;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
-  z-index: 25;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
+  z-index: 60;
 }
 
 .filter-suggestions li {
@@ -2178,86 +2205,4 @@ html {
     align-items: flex-start;
     padding: 20px;
   }
-}
-
-/* Úplný konec style.css: jen čistě žluté kolečko bez černého středu */
-.custom-filter-option.selected .custom-filter-indicator,
-.custom-filter-option.selected .custom-filter-indicator.radio,
-.custom-filter-option.selected .custom-filter-indicator.checkbox {
-  background-color: var(--hlavni-barva, #EFCA08) !important;
-  border-color: #111111 !important;
-}
-
-.custom-filter-option.selected .custom-filter-indicator::before,
-.custom-filter-option.selected .custom-filter-indicator::after,
-.custom-filter-option.selected .custom-filter-indicator.radio::before,
-.custom-filter-option.selected .custom-filter-indicator.radio::after,
-.custom-filter-option.selected .custom-filter-indicator.checkbox::before,
-.custom-filter-option.selected .custom-filter-indicator.checkbox::after {
-  content: none !important;
-  display: none !important;
-}
-
-/* Oddělení záhlaví "Filtr" a tlačítka Reset vpravo nahoře (PC i mobil) */
-.map-filter-header,
-.map-filter-panel .filter-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 10px;
-  margin-bottom: 12px;
-  border-bottom: 1.5px solid #e6e8ec;
-}
-
-.map-filter-header h3,
-.map-filter-header h4,
-.map-filter-header .filter-title,
-.map-filter-panel .filter-header h3,
-.map-filter-panel .filter-header h4,
-.map-filter-panel .filter-header .filter-title {
-  margin: 0;
-  font-family: 'Ubuntu', sans-serif;
-  font-size: 16px;
-  font-weight: 800;
-  color: #111111;
-  letter-spacing: 0.2px;
-}
-
-.map-filter-header button:last-child,
-.map-filter-header .btn-reset,
-.map-filter-header .filter-reset,
-.map-filter-panel .filter-header button:last-child,
-.map-filter-panel .filter-header .btn-reset,
-.map-filter-panel .filter-header .filter-reset {
-  margin-left: auto;
-  padding: 4px 11px;
-  border-radius: 999px;
-  border: 1px solid #d5d9e0;
-  background: #f6f7f9;
-  color: #222222;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.map-filter-header button:last-child:hover,
-.map-filter-panel .filter-header button:last-child:hover {
-  background: var(--hlavni-barva-svetla, #fef7d6);
-  border-color: #111111;
-  color: #111111;
-}
-
-/* Podnadpisy sekcí uvnitř panelu filtru (např. Stav, Adresa, Rok), aby nesplývaly s "Filtr" */
-.map-filter-panel label,
-.map-filter-panel .filter-section-title,
-.map-filter-panel .stav-label {
-  display: block;
-  margin-top: 8px;
-  margin-bottom: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  color: #666666;
 }
