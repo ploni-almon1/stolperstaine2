@@ -13,6 +13,21 @@ function getField(fields, ...candidates) {
   return '';
 }
 
+function getOptionalBooleanField(fields, ...candidates) {
+  const keys = Object.keys(fields);
+  for (const name of candidates) {
+    if (fields[name] !== undefined && fields[name] !== null) {
+      return Boolean(fields[name]);
+    }
+    const lower = name.toLowerCase();
+    const match = keys.find((k) => k.toLowerCase() === lower);
+    if (match && fields[match] !== undefined && fields[match] !== null) {
+      return Boolean(fields[match]);
+    }
+  }
+  return undefined;
+}
+
 function extractPhotoUrl(f) {
   const raw = getField(f, 'Fotka', 'Foto', 'Fotografie', 'Obrazek', 'Obrázek', 'Image', 'Photo', 'Fotky');
   if (Array.isArray(raw) && raw[0]) {
@@ -48,6 +63,19 @@ async function fetchAirtableTable(baseId, tableName, headers) {
   } while (offset);
 
   return allRecords;
+}
+
+async function getCleaningEnabledFromSettings(baseId, headers) {
+  try {
+    const nastaveniRecords = await fetchAirtableTable(baseId, 'Nastaveni', headers);
+    for (const rec of nastaveniRecords) {
+      const val = getOptionalBooleanField(rec.fields || {}, 'Cisteni', 'Čištění', 'PovolitCisteni');
+      if (val !== undefined) return val;
+    }
+  } catch {
+    // Pokud tabulka Nastaveni neexistuje nebo není dostupná, necháme zápis povolený
+  }
+  return true;
 }
 
 export default async function handler(req, res) {
@@ -106,19 +134,37 @@ export default async function handler(req, res) {
         }
       });
 
-      // Úvodní obrázek z tabulky Nastaveni
+      // Úvodní obrázek a přepínače funkcí z tabulky Nastaveni
       let introPhoto = '';
+      let adoption = undefined;
+      let cleaning = undefined;
+
       for (const rec of nastaveniRecords) {
-        const f = rec.fields;
+        const f = rec.fields || {};
         const label = String(getField(f, 'Name', 'Prvek', 'Nazev', 'Název') || '').toLowerCase();
         const photo = extractPhotoUrl(f);
         if (photo && (!introPhoto || label.includes('uvod') || label.includes('úvod'))) {
           introPhoto = photo;
         }
+
+        if (adoption === undefined) {
+          const adoptedFlag = getOptionalBooleanField(f, 'Adopce', 'PovolitAdopci');
+          if (adoptedFlag !== undefined) adoption = adoptedFlag;
+        }
+
+        if (cleaning === undefined) {
+          const cleaningFlag = getOptionalBooleanField(f, 'Cisteni', 'Čištění', 'PovolitCisteni');
+          if (cleaningFlag !== undefined) cleaning = cleaningFlag;
+        }
       }
 
+      const features = {
+        adoption: adoption === undefined ? true : adoption,
+        cleaning: cleaning === undefined ? true : cleaning,
+      };
+
       res.setHeader('Cache-Control', 's-maxage=1800, stale-while-revalidate=60');
-      return res.status(200).json({ stones, cleaningPhotos, introPhoto });
+      return res.status(200).json({ stones, cleaningPhotos, introPhoto, features });
     } catch (err) {
       return res.status(500).json({ error: err.message });
     }
@@ -127,6 +173,11 @@ export default async function handler(req, res) {
   // 2. ULOŽENÍ DATA ČIŠTĚNÍ (PATCH)
   if (req.method === 'PATCH') {
     try {
+      const cleaningAllowed = await getCleaningEnabledFromSettings(BASE_ID, headers);
+      if (!cleaningAllowed) {
+        return res.status(403).json({ error: 'Funkce čištění je vypnutá.' });
+      }
+
       const { id, lastCleaned } = req.body;
       if (!id || !lastCleaned) {
         return res.status(400).json({ error: 'Chybí ID nebo datum.' });

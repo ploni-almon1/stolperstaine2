@@ -2000,3 +2000,122 @@ html {
 #page-uvod h3 {
   color: #111111;
 }
+
+/* Skrytí vypnutých funkcí (Adopce / Čištění) */
+.feature-disabled {
+  display: none !important;
+}
+
+/* Filtr mapy: kolečka u roků, vertikální zarovnání na střed a žlutý výběr */
+#map-filter-years .map-choice-row,
+#map-filter-addresses .map-choice-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+#map-filter-years .map-choice-check {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid #999999;
+  background-color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+#map-filter-years .map-choice-row input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Vybrané kolečko roku v hlavní barvě aplikace (#EFCA08) */
+#map-filter-years .map-choice-row input[type="checkbox"]:checked + .map-choice-check {
+  background-color: var(--hlavni-barva, #EFCA08);
+  border-color: #111111;
+  box-shadow: inset 0 0 0 3px var(--hlavni-barva, #EFCA08);
+}
+
+#map-filter-years .map-choice-row input[type="checkbox"]:checked + .map-choice-check::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #111111;
+}
+
+#map-filter-years .map-choice-text {
+  line-height: 1.25;
+}
+
+/* Plovoucí okénko (easter egg) pro živou změnu hlavní barvy na lokálu */
+.theme-picker-easter-egg {
+  position: fixed;
+  bottom: 16px;
+  left: 16px;
+  z-index: 9999;
+  background: #ffffff;
+  color: #111111;
+  border: 2px solid #111111;
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 220px;
+}
+
+.theme-picker-easter-egg.hidden {
+  display: none;
+}
+
+.theme-picker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.theme-picker-close {
+  background: transparent;
+  border: none;
+  color: #111111;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+.theme-picker-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.theme-picker-controls input[type="color"] {
+  width: 36px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid #111111;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.theme-picker-controls input[type="text"] {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #cccccc;
+  border-radius: 6px;
+  font-family: monospace;
+  font-size: 13px;
+  color: #111111;
+}

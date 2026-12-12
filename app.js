@@ -8,6 +8,16 @@ let currentStone = null;
 let previousPageId = 'map-wrapper';
 let mapMode = 'default'; // 'default' | 'cleaning' | 'adoption'
 
+const APP_CONFIG = {
+  adoptionEnabled: true,
+  cleaningEnabled: true
+};
+
+const appFeatures = {
+  adoption: APP_CONFIG.adoptionEnabled,
+  cleaning: APP_CONFIG.cleaningEnabled
+};
+
 const mapFilters = {
   address: '',
   years: new Set()
@@ -324,6 +334,14 @@ async function loadSavedData() {
       appStones = Array.isArray(payload.stones) ? payload.stones : [];
       appCleaningPhotos = payload.cleaningPhotos || {};
       appIntroPhoto = payload.introPhoto || '';
+      if (payload.features && typeof payload.features === 'object') {
+        if (typeof payload.features.adoption === 'boolean') {
+          appFeatures.adoption = payload.features.adoption;
+        }
+        if (typeof payload.features.cleaning === 'boolean') {
+          appFeatures.cleaning = payload.features.cleaning;
+        }
+      }
     }
 
     // Doplnění fotky a odkazu ze zálohy data.js podle jména nebo souřadnic, pokud v Airtable chybí
@@ -363,6 +381,7 @@ async function loadSavedData() {
   }
 
   fixCzechOrphansInElement(document.body);
+  applyFeatureFlags();
   applyDynamicPhotos();
   populateMapFilterControls();
   renderMarkers();
@@ -499,7 +518,7 @@ function openMapPopup(stone) {
     wrap.appendChild(addr);
   }
 
-  if (stone.adopted) {
+  if (appFeatures.adoption && stone.adopted) {
     const adoptedInfo = document.createElement('p');
     adoptedInfo.className = 'stone-popup-adopted';
     adoptedInfo.innerHTML = '<i class="fas fa-check-circle"></i> Kámen je již adoptován';
@@ -519,7 +538,7 @@ function openMapPopup(stone) {
   });
   actions.appendChild(btn);
 
-  if (!stone.adopted) {
+  if (appFeatures.adoption && !stone.adopted) {
     const adoptLink = document.createElement('a');
     adoptLink.href = getAdoptionFormUrl(stone);
     adoptLink.target = '_blank';
@@ -799,6 +818,32 @@ function resetMapFilters() {
   mapFilters.years.clear();
   populateMapFilterControls();
   setMapMode('default');
+}
+
+function applyFeatureFlags() {
+  document.querySelectorAll('[data-feature="adoption"]').forEach((el) => {
+    el.classList.toggle('feature-disabled', !appFeatures.adoption);
+  });
+
+  document.querySelectorAll('[data-feature="cleaning"]').forEach((el) => {
+    el.classList.toggle('feature-disabled', !appFeatures.cleaning);
+  });
+
+  if (!appFeatures.adoption) {
+    activeFilters.adoption = '';
+    if (LIST_DOM.selectAdoption) LIST_DOM.selectAdoption.value = '';
+  }
+
+  if (!appFeatures.cleaning) {
+    activeFilters.status = '';
+    if (LIST_DOM.selectStatus) LIST_DOM.selectStatus.value = '';
+  }
+
+  if ((mapMode === 'adoption' && !appFeatures.adoption) || (mapMode === 'cleaning' && !appFeatures.cleaning)) {
+    setMapMode('default');
+  }
+
+  renderList();
 }
 
 if (DOM.btnStav && DOM.stavMenu) {
@@ -1355,20 +1400,22 @@ function renderList() {
     const statusWrap = document.createElement('div');
     statusWrap.className = 'stone-list-status';
 
-    if (stone.adopted) {
-      const label = document.createElement('span');
-      label.className = 'stone-adopted-label';
-      label.textContent = 'Adoptováno';
-      statusWrap.appendChild(label);
-    } else {
-      const adoptLink = document.createElement('a');
-      adoptLink.href = getAdoptionFormUrl(stone);
-      adoptLink.target = '_blank';
-      adoptLink.rel = 'noopener noreferrer';
-      adoptLink.className = 'stone-adopt-link';
-      adoptLink.textContent = 'Adoptovat';
-      adoptLink.addEventListener('click', (e) => e.stopPropagation());
-      statusWrap.appendChild(adoptLink);
+    if (appFeatures.adoption) {
+      if (stone.adopted) {
+        const label = document.createElement('span');
+        label.className = 'stone-adopted-label';
+        label.textContent = 'Adoptováno';
+        statusWrap.appendChild(label);
+      } else {
+        const adoptLink = document.createElement('a');
+        adoptLink.href = getAdoptionFormUrl(stone);
+        adoptLink.target = '_blank';
+        adoptLink.rel = 'noopener noreferrer';
+        adoptLink.className = 'stone-adopt-link';
+        adoptLink.textContent = 'Adoptovat';
+        adoptLink.addEventListener('click', (e) => e.stopPropagation());
+        statusWrap.appendChild(adoptLink);
+      }
     }
 
     item.appendChild(info);
@@ -1510,4 +1557,120 @@ if (LIST_DOM.btnOpen) {
 })();
 
 // Start aplikace
+
+// ==========================================
+// 11. LOKÁLNÍ EASTER EGG PRO ZMĚNU HLAVNÍ BARVY
+// ==========================================
+(function initLocalThemePickerEasterEgg() {
+  if (!isLocalhost()) return;
+
+  const STORAGE_KEY = 'stolpersteine_local_theme_color';
+  const defaultColor =
+    getComputedStyle(document.documentElement).getPropertyValue('--hlavni-barva').trim() || '#EFCA08';
+
+  function applyThemeColor(hexValue, save = true) {
+    const cleanHex = /^#[0-9a-fA-F]{6}$/.test(hexValue.trim()) ? hexValue.trim() : null;
+    if (!cleanHex) return;
+    document.documentElement.style.setProperty('--hlavni-barva', cleanHex);
+    if (save) {
+      try {
+        localStorage.setItem(STORAGE_KEY, cleanHex);
+      } catch {
+        // Ignorujeme chyby úložiště
+      }
+    }
+    if (colorInput) colorInput.value = cleanHex;
+    if (hexInput && document.activeElement !== hexInput) hexInput.value = cleanHex.toUpperCase();
+  }
+
+  const panel = document.createElement('div');
+  panel.className = 'theme-picker-easter-egg hidden';
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-label', 'Změna hlavní barvy (lokál)');
+
+  const header = document.createElement('div');
+  header.className = 'theme-picker-header';
+
+  const title = document.createElement('span');
+  title.textContent = 'Hlavní barva (lokál)';
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'theme-picker-close';
+  closeBtn.setAttribute('aria-label', 'Zavřít');
+  closeBtn.textContent = '×';
+  closeBtn.addEventListener('click', () => panel.classList.add('hidden'));
+
+  header.appendChild(title);
+  header.appendChild(closeBtn);
+
+  const controls = document.createElement('div');
+  controls.className = 'theme-picker-controls';
+
+  const colorInput = document.createElement('input');
+  colorInput.type = 'color';
+
+  const hexInput = document.createElement('input');
+  hexInput.type = 'text';
+  hexInput.maxLength = 7;
+  hexInput.placeholder = '#EFCA08';
+
+  controls.appendChild(colorInput);
+  controls.appendChild(hexInput);
+
+  const resetBtn = document.createElement('button');
+  resetBtn.type = 'button';
+  resetBtn.textContent = 'Obnovit výchozí';
+  resetBtn.style.cssText = 'padding:5px 8px;border:1px solid #111111;border-radius:6px;background:#f5f5f5;color:#111111;font-size:12px;cursor:pointer;';
+  resetBtn.addEventListener('click', () => {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Ignorujeme chyby úložiště
+    }
+    document.documentElement.style.setProperty('--hlavni-barva', defaultColor);
+    colorInput.value = /^#[0-9a-fA-F]{6}$/.test(defaultColor) ? defaultColor : '#EFCA08';
+    hexInput.value = colorInput.value.toUpperCase();
+  });
+
+  panel.appendChild(header);
+  panel.appendChild(controls);
+  panel.appendChild(resetBtn);
+  document.body.appendChild(panel);
+
+  colorInput.addEventListener('input', (e) => applyThemeColor(e.target.value, true));
+  hexInput.addEventListener('input', (e) => {
+    let val = e.target.value.trim();
+    if (val && !val.startsWith('#')) val = '#' + val;
+    if (/^#[0-9a-fA-F]{6}$/.test(val)) {
+      applyThemeColor(val, true);
+    }
+  });
+
+  try {
+    const savedColor = localStorage.getItem(STORAGE_KEY);
+    if (savedColor && /^#[0-9a-fA-F]{6}$/.test(savedColor)) {
+      applyThemeColor(savedColor, false);
+    } else {
+      colorInput.value = /^#[0-9a-fA-F]{6}$/.test(defaultColor) ? defaultColor : '#EFCA08';
+      hexInput.value = colorInput.value.toUpperCase();
+    }
+  } catch {
+    colorInput.value = '#EFCA08';
+    hexInput.value = '#EFCA08';
+  }
+
+  document.addEventListener('click', (e) => {
+    const logoTarget = e.target.closest('.app-logo, .brand-logo, .logo, [data-role="logo"]');
+    if (logoTarget) {
+      panel.classList.toggle('hidden');
+      const currentVar = getComputedStyle(document.documentElement).getPropertyValue('--hlavni-barva').trim();
+      if (/^#[0-9a-fA-F]{6}$/.test(currentVar)) {
+        colorInput.value = currentVar;
+        hexInput.value = currentVar.toUpperCase();
+      }
+    }
+  });
+})();
+
 loadSavedData();
